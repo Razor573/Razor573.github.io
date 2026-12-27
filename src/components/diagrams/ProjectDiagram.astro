@@ -1,19 +1,19 @@
 ---
 import MikaDiagram from './MikaDiagram.astro';
-import CueDiagram from './CueDiagram.astro';
+import MeridianDiagram from './MeridianDiagram.astro';
 import SpectralxDiagram from './SpectralxDiagram.astro';
 import QuietlyDiagram from './QuietlyDiagram.astro';
 import FraudDiagram from './FraudDiagram.astro';
 
 interface Props {
-  id: 'mika' | 'cue' | 'spectralx' | 'quietly' | 'fraud';
+  id: 'mika' | 'meridian' | 'spectralx' | 'quietly' | 'fraud';
 }
 
 const { id } = Astro.props;
 ---
 
 {id === 'mika' && <MikaDiagram />}
-{id === 'cue' && <CueDiagram />}
+{id === 'meridian' && <MeridianDiagram />}
 {id === 'spectralx' && <SpectralxDiagram />}
 {id === 'quietly' && <QuietlyDiagram />}
 {id === 'fraud' && <FraudDiagram />}

@@ -1,19 +1,19 @@
 ---
-title: "Hedged parallel Vertex regions in cue"
-description: "Why sequential Vertex AI failover kept stalling live sessions in cue, and how I rebuilt src/vertex-ai.js with hedged parallel SSE streams, abort-aware reads, and a non-duplicating fallback."
+title: "Hedged parallel Vertex regions in Meridian"
+description: "Why sequential Vertex AI failover kept stalling live desktop sessions, and how I rebuilt src/vertex-ai.js in Meridian (originally forked from cue) with hedged parallel SSE streams, abort-aware reads, and a non-duplicating fallback."
 pubDate: 2026-12-15
-tags: ["Vertex AI", "Node.js", "Streaming", "Reliability", "cue"]
+tags: ["Vertex AI", "Node.js", "Streaming", "Reliability", "Meridian"]
 readingTime: "6 min read"
-relatedProject: "cue"
-relatedProjectTitle: "cue (fork)"
-repoUrl: "https://github.com/Razor573/cue"
+relatedProject: "meridian"
+relatedProjectTitle: "Meridian"
+repoUrl: "https://github.com/Razor573/meridian"
 ---
 
-If a batch job hits a 12-second tail stall or a stray HTTP 409 from an LLM endpoint, you shrug and retry it in a loop. Inside an interactive desktop assistant like `cue` (`Razor573/cue`), one silent region breaks the entire turn.
+If a batch job hits a 12-second tail stall or a stray HTTP 409 from an LLM endpoint, you shrug and retry it in a loop. Inside an interactive desktop assistant like Meridian ([Razor573/meridian](https://github.com/Razor573/meridian), originally started as a fork of `cue`), one silent region breaks the entire turn.
 
-My first Vertex AI client in `cue` used the obvious sequential failover loop: try the user's preferred region, and if `streamGenerateContent?alt=sse` returns `404`, try `global`, then `us-central1`, then `europe-west2`. It looked completely fine in quick manual tests, then broke in three ways at once during real use on 24 October 2026:
+My first Vertex AI client used the obvious sequential failover loop: try the user's preferred region, and if `streamGenerateContent?alt=sse` returns `404`, try `global`, then `us-central1`, then `europe-west2`. It looked completely fine in quick manual tests, then broke in three ways at once during real use on 24 October 2026:
 
-1. **Silent `200 OK` hangs killed the turn.** A region accepted the POST request, sent back `200 OK`, and emitted zero SSE bytes. Because the old loop walked regions one at a time, it sat on that dead socket until `cue`'s outer 20-second inactivity watchdog aborted the whole request without ever trying a second region.
+1. **Silent `200 OK` hangs killed the turn.** A region accepted the POST request, sent back `200 OK`, and emitted zero SSE bytes. Because the old loop walked regions one at a time, it sat on that dead socket until the outer 20-second inactivity watchdog aborted the whole request without ever trying a second region.
 2. **`for await` ignored `AbortSignal` while silent.** Reading a Fetch `ReadableStream` with `for await (const chunk of response.body)` only checks `signal.aborted` *between* chunks. When nothing arrives, awaiting the next chunk can park right through a timeout or user cancel.
 3. **HTTP 409 conflicts died immediately.** Real console logs (`2026-10-24 21:27-21:30 AZT`) showed serving-side 409s killing calls outright because the old code only retried 404s.
 
@@ -116,7 +116,7 @@ if (err && err.code === 'FIRST_CHUNK_TIMEOUT') {
 
 A silent stall gets one fresh retry round. Fast failures (404 everywhere, bad project ID) skip burning another 20 seconds and go straight to the fallback path.
 
-There was still one clash left with `cue`'s host process: `main.js` runs its own 20-second `STREAM_INACTIVITY_MS` watchdog across all providers. Right as a Vertex stall finished its first 20-second deadline and rolled into the retry round or the 45-second fallback, `main.js` saw 20 seconds of silence and killed the outer signal.
+There was still one clash left with the Electron host process: `main.js` runs its own 20-second `STREAM_INACTIVITY_MS` watchdog across all providers. Right as a Vertex stall finished its first 20-second deadline and rolled into the retry round or the 45-second fallback, `main.js` saw 20 seconds of silence and killed the outer signal.
 
 The workaround is a 15-second timer (`KEEPALIVE_MS = 15000`) inside `streamVertexGenerateContent()` that calls `onThought('')` until `forwardedAny` turns true. `main.js` resets the watchdog on any thought callback while refusing to render empty strings, so nothing flickers in the UI and recovery gets to finish.
 

@@ -96,18 +96,18 @@ export const EXPERIENCE: ExperienceItem[] = [
     repoUrl: 'https://github.com/Razor573/Mika',
   },
   {
-    role: 'Contributor (Fork)',
-    organisation: 'cue — fork of Blueturboguy07/cue',
+    role: 'Creator & Maintainer',
+    organisation: 'Meridian (standalone GPL-3.0 hard fork of Blueturboguy07/cue)',
     period: 'Oct 2026 – Dec 2026',
     location: 'Open source · GitHub',
     type: 'Open-source maintenance',
     summary:
-      'Worked on streaming reliability, fast decision routing, and desktop context features across 35 commits in an Electron AI assistant.',
+      'Expanded a ~24k LOC Electron desktop overlay by +29,064 lines across 78 files and 46 commits into a standalone app with 568 passing unit tests.',
     bullets: [
       'Rebuilt the Vertex AI client (src/vertex-ai.js) to race candidate regions in parallel with abort-aware SSE reading, a 20 s first-chunk deadline, a 15 s watchdog keep-alive, and a 45 s non-streaming fallback.',
-      'Routed lightweight decision calls through Gemini Decision 1 with a 1,200 ms timeout and added grounded company dossiers, dual-speaker STT cross-talk isolation, and a browser companion extension.',
+      'Routed lightweight decision calls through Gemini Decision 1 with a 1,200 ms timeout and added grounded company dossiers, dual-speaker STT cross-talk isolation, a Manifest V3 browser companion, and security/lifecycle hardening.',
     ],
-    repoUrl: 'https://github.com/Razor573/cue',
+    repoUrl: 'https://github.com/Razor573/meridian',
   },
   {
     role: 'Frontend, Astrometry & Live Backend Engineer',
@@ -142,8 +142,8 @@ export const SKILL_GROUPS: SkillGroup[] = [
       },
       {
         name: 'JavaScript (Node.js & Browser)',
-        evidence: 'Electron main/renderer code and hedged Vertex AI streaming in cue; vanilla JS sky viewer and Blink Comparator in SPECTRALx',
-        projectSlug: 'cue',
+        evidence: 'Electron main/renderer code and hedged Vertex AI streaming in Meridian; vanilla JS sky viewer and Blink Comparator in SPECTRALx',
+        projectSlug: 'meridian',
       },
       {
         name: 'SQL (SQLite / Room & ADQL)',
@@ -164,12 +164,12 @@ export const SKILL_GROUPS: SkillGroup[] = [
       {
         name: 'Google Cloud Vertex AI',
         evidence: 'Service-account RS256 JWT exchange, ADC fallback, regional hedging, tool-schema sanitisation, tariff tracking',
-        projectSlug: 'cue',
+        projectSlug: 'meridian',
       },
       {
         name: 'Streaming & latency handling',
         evidence: 'Parallel hedged SSE streams, abort-aware readers, first-chunk deadlines, watchdog keep-alives, 1,200 ms decision routing',
-        projectSlug: 'cue',
+        projectSlug: 'meridian',
       },
       {
         name: 'On-device agent control',
@@ -211,7 +211,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       {
         name: 'Electron & browser extensions',
         evidence: 'IPC bridges, Manifest V3 companion extension with localhost secret redaction',
-        projectSlug: 'cue',
+        projectSlug: 'meridian',
       },
       {
         name: 'Testing, Git & CI',
@@ -243,12 +243,12 @@ export const TIMELINE: TimelineEntry[] = [
   },
   {
     period: 'Oct – Dec 2026',
-    title: 'cue fork — hedged Vertex regions and fast decision routing',
-    subtitle: 'Razor573/cue · JavaScript & Electron',
+    title: 'Meridian — hedged Vertex regions, decision routing & browser companion',
+    subtitle: 'Razor573/meridian · JavaScript & Electron',
     category: 'Project',
     description:
-      'Rewrote Vertex AI streaming to race regions in parallel with abort-aware SSE reads, routed decision calls through Gemini Decision 1 with a 1,200 ms timeout, and added grounded dossiers plus a Chrome companion.',
-    href: '/projects/cue',
+      'Expanded a ~24k LOC GPL-3.0 Electron base (Blueturboguy07/cue) by +29,064 lines across 78 files: parallel hedged Vertex AI streaming, 1,200 ms Gemini Decision 1 routing, grounded dossiers, Chrome companion, and 568 passing unit tests.',
+    href: '/projects/meridian',
   },
   {
     period: 'Jul – Sep 2026',
