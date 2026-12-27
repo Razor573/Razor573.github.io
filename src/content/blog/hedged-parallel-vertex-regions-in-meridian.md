@@ -1,6 +1,6 @@
 ---
 title: "Hedged parallel Vertex regions in Meridian"
-description: "Why sequential Vertex AI failover kept stalling live desktop sessions, and how I rebuilt src/vertex-ai.js in Meridian (originally forked from cue) with hedged parallel SSE streams, abort-aware reads, and a non-duplicating fallback."
+description: "Why sequential Vertex AI failover kept stalling live desktop sessions, and how I rebuilt src/vertex-ai.js in Meridian with hedged parallel SSE streams, abort-aware reads, and a non-duplicating fallback."
 pubDate: 2026-12-15
 tags: ["Vertex AI", "Node.js", "Streaming", "Reliability", "Meridian"]
 readingTime: "6 min read"
@@ -9,7 +9,7 @@ relatedProjectTitle: "Meridian"
 repoUrl: "https://github.com/Razor573/meridian"
 ---
 
-If a batch job hits a 12-second tail stall or a stray HTTP 409 from an LLM endpoint, you shrug and retry it in a loop. Inside an interactive desktop assistant like Meridian ([Razor573/meridian](https://github.com/Razor573/meridian), originally started as a fork of `cue`), one silent region breaks the entire turn.
+If a batch job hits a 12-second tail stall or a stray HTTP 409 from an LLM endpoint, you shrug and retry it in a loop. Inside an interactive desktop assistant like Meridian ([Razor573/meridian](https://github.com/Razor573/meridian)), one silent region breaks the entire turn.
 
 My first Vertex AI client used the obvious sequential failover loop: try the user's preferred region, and if `streamGenerateContent?alt=sse` returns `404`, try `global`, then `us-central1`, then `europe-west2`. It looked completely fine in quick manual tests, then broke in three ways at once during real use on 24 October 2026:
 

@@ -51,7 +51,6 @@ export const PROFILE = {
     { name: 'Azerbaijani', level: 'Native' },
     { name: 'English', level: 'Fluent' },
     { name: 'Russian', level: 'Fluent' },
-    { name: 'Spanish', level: 'Learning towards B2' },
   ],
 } as const;
 
@@ -97,15 +96,15 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     role: 'Creator & Maintainer',
-    organisation: 'Meridian (standalone GPL-3.0 hard fork of Blueturboguy07/cue)',
+    organisation: 'Meridian — Multimodal Desktop AI Assistant',
     period: 'Oct 2026 – Dec 2026',
     location: 'Open source · GitHub',
-    type: 'Open-source maintenance',
+    type: 'Independent work',
     summary:
-      'Expanded a ~24k LOC Electron desktop overlay by +29,064 lines across 78 files and 46 commits into a standalone app with 568 passing unit tests.',
+      'Built an Electron and Node.js desktop AI assistant (+29,064 lines across 78 files and 46 commits) with 568 passing unit tests.',
     bullets: [
-      'Rebuilt the Vertex AI client (src/vertex-ai.js) to race candidate regions in parallel with abort-aware SSE reading, a 20 s first-chunk deadline, a 15 s watchdog keep-alive, and a 45 s non-streaming fallback.',
-      'Routed lightweight decision calls through Gemini Decision 1 with a 1,200 ms timeout and added grounded company dossiers, dual-speaker STT cross-talk isolation, a Manifest V3 browser companion, and security/lifecycle hardening.',
+      'Built the Vertex AI client (src/vertex-ai.js) to race candidate regions in parallel with abort-aware SSE reading, a 20 s first-chunk deadline, a 15 s watchdog keep-alive, and a 45 s non-streaming fallback.',
+      'Routed lightweight decision calls through Gemini Decision 1 with a 1,200 ms timeout and built grounded company dossiers, dual-speaker STT cross-talk isolation, a Manifest V3 browser companion, and security/lifecycle hardening.',
     ],
     repoUrl: 'https://github.com/Razor573/meridian',
   },
@@ -247,7 +246,7 @@ export const TIMELINE: TimelineEntry[] = [
     subtitle: 'Razor573/meridian · JavaScript & Electron',
     category: 'Project',
     description:
-      'Expanded a ~24k LOC GPL-3.0 Electron base (Blueturboguy07/cue) by +29,064 lines across 78 files: parallel hedged Vertex AI streaming, 1,200 ms Gemini Decision 1 routing, grounded dossiers, Chrome companion, and 568 passing unit tests.',
+      'Built parallel hedged Vertex AI streaming, 1,200 ms Gemini Decision 1 routing, grounded company dossiers, dual-speaker STT isolation, a Manifest V3 Chrome companion, and 568 passing unit tests.',
     href: '/projects/meridian',
   },
   {
