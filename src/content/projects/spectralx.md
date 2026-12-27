@@ -1,68 +1,64 @@
 ---
 title: "SPECTRALx"
-subtitle: "Time-domain near-infrared sky explorer for NASA SPHEREx built for NASA International Space Apps Challenge 2026"
-summary: "Browser sky viewer with interactive epoch time-slider and Blink Comparator backed by a Python REST service querying NASA/IPAC IRSA TAP (spherex.obscore), disk cache seeding, Docker deployment, and behavioural pixel verification."
+subtitle: "Browser sky viewer and live NASA IRSA TAP backend for NASA Space Apps Challenge 2026"
+summary: "Built with team PROJECT SPECTRALx for the Planet X & SPHEREx challenge: an epoch time-slider and Blink Comparator in vanilla JS backed by a Python REST service querying NASA/IPAC IRSA TAP."
 rank: 3
 category: "Scientific & Web"
 ownership: "team"
-ownershipLabel: "NASA Space Apps 2026 · Team Project"
+ownershipLabel: "NASA Space Apps 2026 · Team"
 repoUrl: "https://github.com/Razor573/spectralx"
-status: "Complete hackathon submission · CI verified"
+status: "Complete submission · CI passing"
 timeframe: "Nov 2026"
 stack: ["JavaScript", "Python", "HTML5", "CSS3", "NASA/IPAC IRSA TAP", "ADQL", "Docker", "Playwright", "GitHub Actions"]
 highlights:
-  - "Built a zero-install browser sky explorer with an epoch time-slider, Blink Comparator, 6 near-infrared band selectors, and RA/Dec coordinate slewing."
-  - "Engineered the Python REST microservice querying NASA/IPAC IRSA TAP (spherex.obscore) with seeded on-disk JSON caches, offline fallback, and cold-start background polling."
-  - "Added a unified CI test suite (Playwright browser checks + Python pixel-level behavioural validation in scripts/verify_behavior.py) passing 100% of checks."
+  - "Built the browser sky viewer (1,074-line app.js) with an interactive epoch time-slider, high-speed Blink Comparator, 6 infrared band chips, and RA/Dec coordinate slewing."
+  - "Wired the Python REST backend querying NASA/IPAC IRSA TAP (spherex.obscore ADQL) with seeded disk caches, offline mode, Docker packaging, and cold-start polling."
+  - "Added Playwright UI runners plus Python Pillow/NumPy pixel-level checks verifying paired epochs aren't duplicate images."
 diagramId: "spectralx"
 featured: true
 ---
 
-## The problem
+## The idea behind it
 
-NASA's SPHEREx mission surveys the entire sky across 102 near-infrared spectral channels (0.75 to 5.0 micrometres) across multiple observation epochs. Comparing the same patch of sky across dates is the standard way to separate distant stationary stars from moving outer Solar System bodies such as Kuiper belt objects, cold brown dwarfs, and hypothetical Planet X candidates.
+NASA's SPHEREx mission surveys the entire sky across 102 near-infrared bands (0.75 to 5.0 micrometres) over multiple observation epochs. If you blink between two dates of the same patch of sky, distant stars stay nailed in place while anything moving in the outer Solar System (Kuiper belt objects, cold brown dwarfs, or a Planet X candidate) jumps back and forth.
 
-The difficulty is accessibility. Raw SPHEREx mission products live in large multi-extension FITS archives queried through Astronomical Data Query Language (ADQL) against NASA/IPAC's Infrared Science Archive (IRSA). Students and citizen scientists cannot open gigabyte FITS cubes in a browser, and naive web frontends that block on cold-starting cloud backends or slow upstream archive queries look broken on first paint.
+The catch is that actual SPHEREx data lives in gigabyte FITS archives behind Astronomical Data Query Language (ADQL) queries on NASA/IPAC's Infrared Science Archive (IRSA). Nobody casually opens a multi-extension FITS cube in a browser. For the NASA International Space Apps Challenge 2026 ("Planet X and SPHEREx"), our team wanted a zero-install web viewer where anyone could scrub across epochs, toggle a Blink Comparator, switch infrared bands, and slew to coordinates backed by live IRSA metadata.
 
-## What I built
+## Team context and what's in my repo
 
-SPECTRALx was created with team PROJECT SPECTRALx for the NASA International Space Apps Challenge 2026 ("Planet X and SPHEREx" challenge). In the submission record, my listed role was Frontend Engineer and Astrometry, and all 21 commits on `Razor573/spectralx` capture my integration and engineering work across the browser client, live IRSA backend, container deployment, and automated testing:
+SPECTRALx was built by team PROJECT SPECTRALx (three roles in `submission.md`: backend/Astropy lead, UI/UX design systems lead, and my listed role as Frontend Engineer and Astrometry). All 21 commits on `Razor573/spectralx` are my integration and engineering commits bringing the unified frontend, live IRSA TAP backend, Docker deployment, and CI checks together:
 
-1. **Full-bleed browser sky explorer (`app.js`, 1,074 lines; `index.html`; `styles.css`).** Renders curated multi-epoch SPHEREx fields and a 15-card astronomical image library with an interactive epoch time-slider, high-speed Blink Comparator (`startBlink` / `stopBlink`), six infrared band chips reflecting honest band availability per field (displaying an explicit notice where bands 3–6 were not observed rather than fabricating tiles), and RA/Dec coordinate slewing backed by angular-separation matching (`calculateAngularSeparationDeg`).
-2. **Instant local render with live background merge (`62cc63a`, `9bc9718`, `ea6bdb9`).** On GitHub Pages, the static frontend renders its verified local dataset and 18 bundled astronomical assets immediately, while polling the containerised SnapDeploy Python backend in the background. When the container wakes and answers, live IRSA TAP provenance merges into the viewport and flips the HUD status indicator to `LIVE`.
-3. **Python IRSA TAP backend (`backend/server.py`, 611 lines; `Dockerfile`).** A `ThreadingHTTPServer` microservice exposing `GET /api/sky-view?ra={ra}&dec={dec}`, `GET /api/targets`, and `GET /api/health` with full CORS headers. It executes ADQL cone queries (`1=CONTAINS(POINT('ICRS',s_ra,s_dec),CIRCLE('ICRS',ra,dec,5.0))`) against `https://irsa.ipac.caltech.edu/TAP/sync` on `spherex.obscore`, parses VOTABLE JSON responses, caches successful results to `assets/cache/irsa/`, and supports `SPECTRALX_OFFLINE_MODE=1` for deterministic local and CI execution.
-4. **Automated quality and behavioural verification (`scripts/verify_behavior.py`, `scripts/test_v2_rebuild.js`, `scripts/test_step08_desktop.js`, `.github/workflows/self-check.yml`).** Combines Node syntax checks, API contract validation, image asset existence and `alt`-text checks, Playwright UI runners, and Python Pillow/NumPy pixel-level assertions verifying that paired epochs are genuinely distinct arrays rather than duplicate images.
+1. **The sky viewer (`app.js`, 1,074 lines; `index.html`; `styles.css`).** Renders curated multi-epoch SPHEREx fields and a 15-card astronomical image gallery with an epoch time-slider, Blink Comparator (`startBlink` / `stopBlink`), RA/Dec coordinate slewing matched via angular separation (`calculateAngularSeparationDeg`), and six near-infrared band selectors. Where a field only has observations in bands 1 and 2, the UI tells you so honestly (`unavailable_notice`) instead of faking data for bands 3 to 6.
+2. **Instant first paint plus live background merge (`62cc63a`, `9bc9718`, `ea6bdb9`).** Hosting the static frontend on GitHub Pages while running the Python backend on a container host (SnapDeploy) exposed a classic hackathon trap: if the container goes to sleep, blocking initial render on `/api/sky-view` leaves judges staring at a spinner. I changed `loadTarget()` to render the verified local dataset and 18 bundled astronomical images immediately, while polling the backend quietly in the background until it wakes and flips the HUD badge to `LIVE`.
+3. **Python IRSA TAP microservice (`backend/server.py`, 611 lines; `Dockerfile`).** A lightweight `ThreadingHTTPServer` exposing `GET /api/sky-view?ra=&dec=`, `GET /api/targets`, and `GET /api/health` with CORS headers. It runs an ADQL cone query (`1=CONTAINS(POINT('ICRS',s_ra,s_dec),CIRCLE('ICRS',ra,dec,5.0))`) against `https://irsa.ipac.caltech.edu/TAP/sync` on `spherex.obscore`, parses VOTABLE JSON responses, caches successful hits under `assets/cache/irsa/`, and honours `SPECTRALX_OFFLINE_MODE=1` for deterministic CI runs.
+4. **Automated quality and pixel checks (`scripts/verify_behavior.py`, `scripts/test_v2_rebuild.js`, `scripts/test_step08_desktop.js`, `.github/workflows/self-check.yml`).** Runs Node AST syntax checks, API contract assertions, image resolution and `alt`-text verification, Playwright desktop tests, and a NumPy/Pillow script confirming that paired epochs are genuinely different pixel arrays rather than duplicated files.
 
-## Architecture
+## How the client and backend talk
 
-The diagram above shows the split between static presentation and live scientific archive querying. Serving the frontend as static files removes the single biggest failure mode of hackathon demos: staring at a blank spinner while a free-tier container cold-starts or an external NASA TAP server takes several seconds to answer.
+The architecture diagram above shows the split between the static viewer and the live archive layer. `app.js` checks `window.location.hostname`: on `github.io` it points `API_BASE_URL` at the SnapDeploy container; on localhost or SnapDeploy itself it uses same-origin requests.
 
-`app.js` detects whether it is hosted on `github.io` and sets `API_BASE_URL` to the SnapDeploy container URL, falling back to same-origin when run locally under `python3 server.py`. Inside `backend/server.py`, `handle_sky_view()` validates RA (`[0, 360]`) and Dec (`[-90, 90]`), checks the on-disk IRSA cache first, falls through to a live 30-second IRSA TAP sync query on a cache miss, and matches coordinates against the curated SPHEREx target catalogue with angular separation bounds.
+Inside `backend/server.py`, `handle_sky_view()` validates RA (`[0, 360]`) and Dec (`[-90, 90]`), checks the disk JSON cache first, falls through to a 30-second live IRSA TAP query on a miss, and matches coordinates against the curated SPHEREx target catalogue with angular separation tolerances.
 
-## Hardest technical challenge
+## What tripped us up during the build
 
-Synchronising asynchronous live backend responses with an interactive sky viewer without introducing race conditions or slow initial load was the trickiest part. Early versions awaited the live `/api/sky-view` request before displaying the hero sky field. When the SnapDeploy container had gone to sleep, first load stalled for tens of seconds; if the user clicked a different target or slewed to new coordinates before an earlier request returned, the older response could overwrite the active target on screen.
+Two bugs bit hard once we hooked the live API up to the browser stage.
 
-I solved this in two steps (`baae134` and `62cc63a`). First, I decoupled first paint from network readiness: `loadTarget()` immediately mounts local imagery and metadata so the Blink Comparator works at zero network latency, then fires a background refresh that polls until the waking container answers. Second, I added a stale-response guard tracking the active request token so late-arriving JSON from a previous target selection is discarded silently instead of mutating the current stage.
+First, rapid target clicking created classic async race conditions. If you clicked Target A (triggering a slow live IRSA lookup) and switched to Target B a second later, Target A's response could arrive late and overwrite Target B right on the viewport. Adding a stale-response token guard (`baae134`) made `loadTarget()` drop any response that no longer matched the active selection.
 
-On the backend side, another subtle trap was caching failed upstream queries. `query_irsa_spherex_tap()` explicitly caches empty `[]` results when IRSA returns HTTP 200 with zero records, but refuses to cache timeouts or connection errors: a transient network timeout is not an empty patch of sky, so subsequent requests retry upstream.
+Second, on the backend I had to be careful about what got written to the disk cache. When IRSA TAP returns HTTP 200 with zero observation rows, caching `[]` makes sense. When IRSA times out or drops the connection, caching an empty result would falsely turn a live target into an "empty sky" permanently. `query_irsa_spherex_tap()` explicitly refuses to write cache files on network errors or timeouts so the next call retries upstream cleanly.
 
-## Key decisions and trade-offs
+## Trade-offs
 
-- **Zero-framework vanilla frontend.** Writing `app.js`, `index.html`, and `styles.css` without a bundler or SPA framework meant zero build drift during a tight Space Apps weekend and instant static serving from either GitHub Pages or Python's `SimpleHTTPRequestHandler`. The trade-off is a single 1,074-line `app.js` file that would benefit from modular ES splits if extended further.
-- **Honest spectral band availability.** Rather than stretching placeholder imagery across all six SPHEREx bands on fields where only bands 1 and 2 exist, each target explicitly declares `available_bands` and renders an `unavailable_notice`. Scientific credibility matters more than making every button clickable.
-- **Pre-seeded IRSA cache in git (`4495b7c`).** Committing 12 cached JSON responses in `assets/cache/irsa/` guarantees that the 8 curated targets return real IRSA TAP schemas immediately even if NASA's TAP service is slow or rate-limiting during judging, while still querying live for arbitrary new RA/Dec coordinates.
+Writing the frontend in plain HTML, CSS, and vanilla JavaScript with zero bundler meant zero build breakages during a compressed Space Apps weekend, and Python's standard `SimpleHTTPRequestHandler` could serve it straight from the repo root. The downside is a single 1,074-line `app.js` that's overdue for being split into ES modules.
 
-## Current status
+Pre-seeding 12 real IRSA TAP JSON responses in `assets/cache/irsa/` (`4495b7c`) was a pragmatic demo hedge: all 8 curated targets return real IRSA VOTABLE records instantly even if NASA's TAP service is slow during judging, while arbitrary new RA/Dec queries still hit IRSA live.
 
-Complete NASA Space Apps 2026 submission. All eight validation domains in `SELF-CHECK-REPORT.md` (JavaScript AST syntax, `/api/sky-view` contract, HTML and JS image resolution, accessibility alt text, 15-card gallery completeness, stylesheet tokens, and NumPy/Pillow pixel-correlation behavioural integrity) pass in GitHub Actions. Note that live backend queries depend on the external SnapDeploy container remaining active; if unavailable, the frontend continues functioning on its local verified dataset.
+## Current status and next steps
 
-## What I would do next
+The submission is complete and all eight checks in `SELF-CHECK-REPORT.md` pass in GitHub Actions. Live metadata depends on the external SnapDeploy container staying up; if it's asleep or offline, the viewer still works on its local dataset.
 
-1. Add server-side FITS cutout rendering via `astropy` and `reproject` so arbitrary user-entered RA/Dec coordinates render real WCS-aligned FITS stamps instead of falling back to the nearest curated target preview.
-2. Break `app.js` into ES modules separating astrometry math, Blink Comparator timing, and API state management.
-3. Introduce blinking speed controls (Hz slider) and side-by-side difference-image rendering (`Epoch 2 - Epoch 1`) to make faint proper-motion candidates easier to spot.
+If I revisit this, the biggest real upgrade would be server-side FITS cutout rendering with `astropy` and `reproject` so arbitrary user-entered RA/Dec coordinates display true WCS-aligned infrared stamps instead of falling back to the closest curated target preview, plus a difference-image mode (`Epoch 2 - Epoch 1`) alongside the Blink Comparator.
 
-## Repository
+## Repo
 
-Full frontend, Python IRSA TAP microservice, Dockerfile, and verification suite are available at [github.com/Razor573/spectralx](https://github.com/Razor573/spectralx).
+Full client, Python IRSA TAP service, Dockerfile, and test scripts are at [github.com/Razor573/spectralx](https://github.com/Razor573/spectralx).

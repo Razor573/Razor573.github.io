@@ -26,39 +26,39 @@ function formatDate(d: Date) {
   pubDate={post.data.pubDate}
 >
   <header class="page-header">
-    <div class="container reveal">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
-        <a href="/blog" class="mono" style="font-size: 0.82rem; text-decoration: none;">&larr; All posts</a>
+    <div class="container-wide reveal">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem;">
+        <a href="/blog" class="mono" style="font-size: 0.82rem; text-decoration: none;">&larr; Writing</a>
         <span class="mono muted" style="font-size: 0.82rem;">{formatDate(post.data.pubDate)} · {post.data.readingTime}</span>
       </div>
       <h1>{post.data.title}</h1>
       <p class="lead">{post.data.description}</p>
-      <div style="display: flex; flex-wrap: wrap; gap: 0.65rem 1.25rem; align-items: center; margin-top: 1.25rem;">
+      <div style="display: flex; flex-wrap: wrap; gap: 0.65rem 1.25rem; align-items: center; margin-top: 1.15rem;">
         <ul class="tag-list" aria-label="Post tags">
           {post.data.tags.map((tag) => (
             <li class="tag">{tag}</li>
           ))}
         </ul>
         <a href={post.data.repoUrl} class="mono" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">
-          Source repository &rarr;
+          Repo &rarr;
         </a>
         {post.data.relatedProject && (
           <a href={`/projects/${post.data.relatedProject}`} class="mono" style="font-size: 0.82rem;">
-            Related case study: {post.data.relatedProjectTitle ?? post.data.relatedProject} &rarr;
+            Project write-up: {post.data.relatedProjectTitle ?? post.data.relatedProject} &rarr;
           </a>
         )}
       </div>
     </div>
   </header>
 
-  <div class="container">
+  <div class="container-wide">
     <div class="article-layout">
       <article class="prose">
         <Content />
       </article>
 
       <aside class="article-sidebar" aria-label="Table of contents">
-        <div class="toc-title">Contents</div>
+        <div class="toc-title">On this page</div>
         <ul class="toc-list">
           {tocHeadings.map((heading) => (
             <li class={`depth-${heading.depth}`}>

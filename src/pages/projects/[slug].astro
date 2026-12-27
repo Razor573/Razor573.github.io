@@ -30,33 +30,28 @@ function badgeClass(ownership: 'own' | 'fork' | 'team') {
 
 <BaseLayout title={project.data.title} description={project.data.summary} ogType="article">
   <header class="page-header">
-    <div class="container reveal">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
-        <a href="/projects" class="mono" style="font-size: 0.82rem; text-decoration: none;">&larr; All projects</a>
+    <div class="container-wide reveal">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem;">
+        <a href="/projects" class="mono" style="font-size: 0.82rem; text-decoration: none;">&larr; Projects</a>
         <span class={badgeClass(project.data.ownership)}>{project.data.ownershipLabel}</span>
       </div>
       <h1>{project.data.title}</h1>
       <p class="lead">{project.data.subtitle}</p>
 
-      <div class="btn-row" style="margin-top: 1.35rem;">
-        <a href={project.data.repoUrl} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
-          View repository on GitHub
+      <div class="inline-links" style="margin-top: 1.15rem;">
+        <a href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">
+          View on GitHub &rarr;
         </a>
         {project.data.companionRepoUrl && (
-          <a
-            href={project.data.companionRepoUrl}
-            class="btn btn-secondary"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {project.data.companionRepoLabel ?? 'Companion repository'}
+          <a href={project.data.companionRepoUrl} target="_blank" rel="noopener noreferrer">
+            {project.data.companionRepoLabel ?? 'Companion repo'} &rarr;
           </a>
         )}
       </div>
 
       <dl class="meta-grid">
         <div class="meta-item">
-          <dt>Category</dt>
+          <dt>Area</dt>
           <dd>{project.data.category}</dd>
         </div>
         <div class="meta-item">
@@ -64,12 +59,12 @@ function badgeClass(ownership: 'own' | 'fork' | 'team') {
           <dd>{project.data.status}</dd>
         </div>
         <div class="meta-item">
-          <dt>Active period</dt>
+          <dt>When</dt>
           <dd class="mono">{project.data.timeframe}</dd>
         </div>
         {project.data.upstreamRepo && (
           <div class="meta-item">
-            <dt>Upstream base</dt>
+            <dt>Forked from</dt>
             <dd class="mono">{project.data.upstreamRepo}</dd>
           </div>
         )}
@@ -77,10 +72,10 @@ function badgeClass(ownership: 'own' | 'fork' | 'team') {
     </div>
   </header>
 
-  <div class="container">
+  <div class="container-wide">
     <div class="article-layout">
       <div>
-        <section id="architecture-diagram" aria-label="System architecture diagram">
+        <section id="architecture-diagram" aria-label="Architecture diagram">
           <ProjectDiagram id={project.data.diagramId} />
         </section>
 
@@ -88,8 +83,8 @@ function badgeClass(ownership: 'own' | 'fork' | 'team') {
           <Content />
         </article>
 
-        <div style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
-          <div class="mono muted" style="font-size: 0.78rem; margin-bottom: 0.65rem;">STACK</div>
+        <div style="margin-top: 2.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+          <div class="mono muted" style="font-size: 0.78rem; margin-bottom: 0.6rem;">Built with</div>
           <ul class="tag-list">
             {project.data.stack.map((tech) => (
               <li class="tag">{tech}</li>
@@ -98,8 +93,8 @@ function badgeClass(ownership: 'own' | 'fork' | 'team') {
         </div>
 
         <nav
-          aria-label="Adjacent case studies"
-          style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);"
+          aria-label="Other projects"
+          style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border);"
         >
           <div>
             {prevProject && (
@@ -119,9 +114,9 @@ function badgeClass(ownership: 'own' | 'fork' | 'team') {
       </div>
 
       <aside class="article-sidebar" aria-label="On this page">
-        <div class="toc-title">Contents</div>
+        <div class="toc-title">On this page</div>
         <ul class="toc-list">
-          <li><a href="#architecture-diagram">Architecture diagram</a></li>
+          <li><a href="#architecture-diagram">Diagram</a></li>
           {tocHeadings.map((heading) => (
             <li class={`depth-${heading.depth}`}>
               <a href={`#${heading.slug}`}>{heading.text}</a>

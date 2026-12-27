@@ -5,59 +5,45 @@ import { PROFILE } from '../data/profile';
 
 <BaseLayout
   title="Contact"
-  description="Contact links and availability for Vagif Novruzov — MSc admissions, data science, and AI engineering roles."
+  description="How to reach Vagif Novruzov for MSc admissions, data science, or software and AI engineering."
 >
   <header class="page-header">
     <div class="container reveal">
-      <span class="eyebrow">Contact</span>
-      <h1>Get in touch</h1>
+      <h1>Contact</h1>
       <p class="lead">
-        Available for discussions regarding MSc admissions in Data Science and AI, research collaborations, and graduate or intern software and AI engineering roles.
+        Best way to reach me is LinkedIn. If you want to read code or commit logs first, everything is on GitHub.
       </p>
     </div>
   </header>
 
   <section class="section">
-    <div class="container" style="display: grid; gap: 2rem;">
-      <div class="info-grid">
-        <article class="info-panel">
-          <span class="eyebrow">Professional Profile</span>
-          <h3>LinkedIn</h3>
-          <p class="muted" style="font-size: 0.94rem;">
-            Best channel for recruitment, postgraduate admissions enquiries, and direct messages.
-          </p>
-          <a href={PROFILE.linkedinUrl} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
-            linkedin.com/in/vagif-novruzov
-          </a>
-        </article>
-
-        <article class="info-panel">
-          <span class="eyebrow">Code &amp; Commit History</span>
-          <h3>GitHub</h3>
-          <p class="muted" style="font-size: 0.94rem;">
-            Every project and engineering claim on this site links directly to public source code and commit logs.
-          </p>
-          <a href={PROFILE.githubUrl} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-            github.com/Razor573
-          </a>
-        </article>
-
-        <article class="info-panel">
-          <span class="eyebrow">Location &amp; Languages</span>
-          <h3>Where I am based</h3>
-          <p class="muted" style="font-size: 0.94rem; margin-bottom: 0.65rem;">
-            <strong>Leeds, United Kingdom</strong> during university term time; <strong>Baku, Azerbaijan</strong> during university breaks.
-          </p>
-          <p class="mono muted" style="font-size: 0.82rem; margin-bottom: 0;">
-            Azerbaijani (native) · English (fluent) · Russian (fluent) · Spanish (towards B2)
-          </p>
-        </article>
-      </div>
-
-      <div class="info-panel" style="max-width: 72ch;">
-        <h3>Looking for a summary for an application packet?</h3>
-        <p class="muted" style="font-size: 0.94rem;">
-          The <a href="/cv">printable CV page</a> is generated from the same verified facts as the rest of this portfolio and formats cleanly to A4 via your browser's Print / Save as PDF dialog.
+    <div class="container" style="display: grid; gap: 1.75rem;">
+      <div class="prose">
+        <p>
+          I'm currently applying for Master's programmes in data science and AI engineering, and I'm open to graduate roles, internships, or research projects in ML and AI systems.
+        </p>
+        <ul>
+          <li>
+            <strong>LinkedIn:</strong>{' '}
+            <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer">
+              linkedin.com/in/vagif-novruzov
+            </a>
+          </li>
+          <li>
+            <strong>GitHub:</strong>{' '}
+            <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer">
+              github.com/Razor573
+            </a>
+          </li>
+          <li>
+            <strong>Based in:</strong> Leeds during university term time, Baku over university breaks.
+          </li>
+          <li>
+            <strong>Languages:</strong> Azerbaijani (native), English (fluent), Russian (fluent), Spanish (learning towards B2).
+          </li>
+        </ul>
+        <p>
+          If you need a clean one-to-two page summary for an application or interview, the <a href="/cv">printable CV page</a> exports straight to A4 PDF from your browser's print dialog.
         </p>
       </div>
     </div>

@@ -4,8 +4,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { PROFILE } from '../data/profile';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.rank - b.data.rank);
-const leadProjects = projects.slice(0, 2);
-const moreProjects = projects.slice(2);
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
@@ -22,105 +20,70 @@ function formatDate(d: Date) {
 ---
 
 <BaseLayout title={PROFILE.name} description={PROFILE.oneLiner}>
-  <section class="hero-block">
+  <section class="hero-block" style="padding-block: clamp(2.6rem, 5.5vw, 4.2rem) clamp(2rem, 4vw, 3rem);">
     <div class="container reveal">
-      <div class="hero-meta">
-        <span>BSc Computer Science · University of Leeds (2027)</span>
-        <span>Azerbaijan State Programme Scholar</span>
-        <span>{PROFILE.locations}</span>
-      </div>
-      <h1 class="hero-title">Engineering reliable AI systems and data-driven software.</h1>
-      <p class="hero-intro">{PROFILE.oneLiner}</p>
-      <div class="btn-row">
-        <a href="/projects" class="btn btn-primary">Read case studies</a>
-        <a href="/blog" class="btn btn-secondary">Technical writing</a>
-        <a href="/cv" class="btn btn-secondary">Printable CV</a>
-        <a href={PROFILE.githubUrl} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-          GitHub
-        </a>
-      </div>
+      <h1 style="margin-bottom: 1.1rem;">Vagif Novruzov</h1>
+      <p class="lead" style="margin-bottom: 1rem;">
+        I'm a final-year Computer Science student at the University of Leeds, graduating in 2027. I'm from Baku and did my first two years in computer engineering at Azerbaijan Technical University before moving to Leeds on the Azerbaijan State Programme scholarship.
+      </p>
+      <p style="color: var(--ink-secondary); max-width: 64ch; margin-bottom: 0;">
+        Right now I'm applying for Master's programmes in data science and AI engineering. Most of what I've been building lately sits around LLM reliability, applied machine learning, and local tools on Android and desktop. I'm in Leeds during term time and Baku over breaks.
+      </p>
+      <nav class="inline-links" aria-label="Quick links">
+        <a href="/projects">Projects</a>
+        <a href="/blog">Writing</a>
+        <a href="/cv">CV (printable)</a>
+        <a href="/about">About</a>
+        <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </nav>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="featured-work-heading">
+  <section class="section" aria-labelledby="projects-heading">
     <div class="container">
-      <div class="section-heading-row">
-        <div>
-          <span class="eyebrow">Selected Work · 01–06</span>
-          <h2 id="featured-work-heading">Featured projects</h2>
-        </div>
-        <a href="/projects" class="mono" style="font-size: 0.85rem;">View all projects &rarr;</a>
+      <div class="section-heading-row" style="margin-bottom: 1.1rem;">
+        <h2 id="projects-heading">Projects</h2>
+        <a href="/projects" class="mono" style="font-size: 0.84rem;">Filter by topic &rarr;</a>
       </div>
 
-      <div class="ledger-list">
-        {leadProjects.map((project, idx) => (
-          <article class="project-card project-card-lead">
-            <div class="project-num">0{idx + 1}</div>
-            <div style="display: grid; gap: 0.75rem;">
-              <div class="project-card-top">
-                <h3>
-                  <a href={`/projects/${project.id}`}>{project.data.title}</a>
-                </h3>
+      <div class="project-list">
+        {projects.map((project) => (
+          <article class="project-entry">
+            <div class="project-entry-head">
+              <h3>
+                <a href={`/projects/${project.id}`}>{project.data.title}</a>
+              </h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
                 <span class={badgeClass(project.data.ownership)}>{project.data.ownershipLabel}</span>
+                <span class="mono muted" style="font-size: 0.78rem;">{project.data.timeframe}</span>
               </div>
-              <p class="project-subtitle">{project.data.summary}</p>
-              <ul class="project-highlights">
-                {project.data.highlights.slice(0, 3).map((item) => (
-                  <li>{item}</li>
+            </div>
+            <p style="margin: 0; color: var(--ink-secondary); max-width: 68ch;">
+              {project.data.summary}
+            </p>
+            <div class="project-entry-meta">
+              <ul class="tag-list" aria-label="Technologies">
+                {project.data.stack.slice(0, 5).map((tech) => (
+                  <li class="tag">{tech}</li>
                 ))}
               </ul>
-              <div class="project-footer">
-                <ul class="tag-list" aria-label="Technologies">
-                  {project.data.stack.slice(0, 5).map((tech) => (
-                    <li class="tag">{tech}</li>
-                  ))}
-                </ul>
-                <div class="project-links">
-                  <a href={`/projects/${project.id}`}>Read case study &rarr;</a>
-                  <a href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">Repository</a>
-                </div>
+              <div class="project-links">
+                <a href={`/projects/${project.id}`}>Read write-up &rarr;</a>
+                <a href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
               </div>
             </div>
           </article>
         ))}
-
-        <div class="project-grid-2">
-          {moreProjects.map((project, idx) => (
-            <article class="project-card">
-              <div class="project-card-top">
-                <span class="mono muted" style="font-size: 0.8rem;">0{idx + 3} · {project.data.category}</span>
-                <span class={badgeClass(project.data.ownership)}>{project.data.ownershipLabel}</span>
-              </div>
-              <h3>
-                <a href={`/projects/${project.id}`}>{project.data.title}</a>
-              </h3>
-              <p class="project-subtitle">{project.data.summary}</p>
-              <div class="project-footer" style="margin-top: auto;">
-                <ul class="tag-list" aria-label="Technologies">
-                  {project.data.stack.slice(0, 3).map((tech) => (
-                    <li class="tag">{tech}</li>
-                  ))}
-                </ul>
-                <div class="project-links">
-                  <a href={`/projects/${project.id}`}>Case study &rarr;</a>
-                  <a href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">Repo</a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
       </div>
     </div>
   </section>
 
   <section class="section" aria-labelledby="writing-heading">
     <div class="container">
-      <div class="section-heading-row">
-        <div>
-          <span class="eyebrow">Engineering Notes</span>
-          <h2 id="writing-heading">Technical writing</h2>
-        </div>
-        <a href="/blog" class="mono" style="font-size: 0.85rem;">All posts &rarr;</a>
+      <div class="section-heading-row" style="margin-bottom: 1.1rem;">
+        <h2 id="writing-heading">Writing</h2>
+        <a href="/blog" class="mono" style="font-size: 0.84rem;">All posts &rarr;</a>
       </div>
 
       <div class="post-list">
@@ -132,47 +95,10 @@ function formatDate(d: Date) {
                 <a href={`/blog/${post.id}`}>{post.data.title}</a>
               </h3>
               <p>{post.data.description}</p>
-              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center;">
-                <span class="mono muted" style="font-size: 0.78rem;">{post.data.readingTime}</span>
-                <ul class="tag-list" aria-label="Tags">
-                  {post.data.tags.map((tag) => (
-                    <li class="tag">{tag}</li>
-                  ))}
-                </ul>
-              </div>
+              <span class="mono muted" style="font-size: 0.78rem;">{post.data.readingTime}</span>
             </div>
           </article>
         ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="background-heading">
-    <div class="container">
-      <span class="eyebrow">Background</span>
-      <h2 id="background-heading">Focus &amp; academic trajectory</h2>
-      <div class="info-grid" style="margin-top: 1.25rem;">
-        <div class="info-panel">
-          <h3>Education</h3>
-          <p class="muted" style="font-size: 0.94rem; margin-bottom: 0.5rem;">
-            Final-year BSc Computer Science at the University of Leeds (graduating 2027), following two years of Computer Engineering at Azerbaijan Technical University. Funded by the Azerbaijan State Programme scholarship.
-          </p>
-          <a href="/timeline" class="mono" style="font-size: 0.82rem;">Full timeline &rarr;</a>
-        </div>
-        <div class="info-panel">
-          <h3>Target direction</h3>
-          <p class="muted" style="font-size: 0.94rem; margin-bottom: 0.5rem;">
-            Data science and AI engineering, with MSc applications in progress. Particular interest in evaluation framing, multi-region LLM reliability, tool protocols, and on-device modelling.
-          </p>
-          <a href="/skills" class="mono" style="font-size: 0.82rem;">Verified skills &rarr;</a>
-        </div>
-        <div class="info-panel">
-          <h3>Languages &amp; location</h3>
-          <p class="muted" style="font-size: 0.94rem; margin-bottom: 0.5rem;">
-            Azerbaijani (native), English (fluent), Russian (fluent), Spanish (learning towards B2). Based in Leeds during term time and Baku during university breaks.
-          </p>
-          <a href="/about" class="mono" style="font-size: 0.82rem;">More about me &rarr;</a>
-        </div>
       </div>
     </div>
   </section>

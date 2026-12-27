@@ -7,21 +7,18 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.rank - 
 ---
 
 <BaseLayout
-  title="Curriculum Vitae"
-  description="Printable one-to-two page CV of Vagif Novruzov, generated from verified education, open-source contributions, and public repositories."
+  title="CV"
+  description="Printable one-to-two page CV of Vagif Novruzov, built from verified education, open-source work, and public repos."
 >
   <section class="section">
-    <div class="container">
+    <div class="container-wide">
       <div class="cv-toolbar no-print">
-        <div>
-          <span class="eyebrow" style="margin-bottom: 0.2rem;">Printable A4 Layout · Verified Facts Only</span>
-          <div style="font-size: 0.92rem; color: var(--ink-secondary);">
-            Generated from the same structured records as the portfolio. Use your browser's print dialog to export a clean 1–2 page PDF.
-          </div>
+        <div style="font-size: 0.92rem; color: var(--ink-secondary);">
+          Printable A4 layout pulled from the same verified facts as the rest of the site.
         </div>
         <div class="btn-row">
           <button type="button" class="btn btn-primary" id="print-cv-btn">Print / Save as PDF</button>
-          <a href="/projects" class="btn btn-secondary">Case studies</a>
+          <a href="/projects" class="btn btn-secondary">Projects</a>
         </div>
       </div>
 
@@ -101,7 +98,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.rank - 
         </section>
 
         <section class="cv-section">
-          <h2 class="cv-section-title">Technical Skills</h2>
+          <h2 class="cv-section-title">Skills</h2>
           <div class="cv-skills-grid">
             {SKILL_GROUPS.map((group) => (
               <div>

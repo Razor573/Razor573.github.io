@@ -1,29 +1,29 @@
 ---
 title: "Hedged parallel Vertex regions in cue"
-description: "Why sequential Vertex AI region failover failed under real-time desktop streaming, and how I replaced it in Razor573/cue with hedged parallel SSE streams, abort-aware readers, and a zero-duplication fallback."
+description: "Why sequential Vertex AI failover kept stalling live sessions in cue, and how I rebuilt src/vertex-ai.js with hedged parallel SSE streams, abort-aware reads, and a non-duplicating fallback."
 pubDate: 2026-12-15
 tags: ["Vertex AI", "Node.js", "Streaming", "Reliability", "cue"]
-readingTime: "7 min read"
+readingTime: "6 min read"
 relatedProject: "cue"
-relatedProjectTitle: "cue Fork"
+relatedProjectTitle: "cue (fork)"
 repoUrl: "https://github.com/Razor573/cue"
 ---
 
-When you call an LLM from a batch script, a 12-second tail stall or a transient HTTP 409 is an annoyance you retry in a loop. When you call Google Cloud Vertex AI from an interactive desktop assistant like `cue` (`Razor573/cue`), a single silent region breaks the entire session.
+If a batch job hits a 12-second tail stall or a stray HTTP 409 from an LLM endpoint, you shrug and retry it in a loop. Inside an interactive desktop assistant like `cue` (`Razor573/cue`), one silent region breaks the entire turn.
 
-The first Vertex AI client I wrote for `cue` followed the textbook fallback pattern: pick the user's preferred region, try `streamGenerateContent?alt=sse`, and if it returns `404` (model unavailable in that location), walk sequentially to `global`, then `us-central1`, then `europe-west2`. On paper it looked sensible. Under live use on 24 October 2026, it failed in three distinct ways:
+My first Vertex AI client in `cue` used the obvious sequential failover loop: try the user's preferred region, and if `streamGenerateContent?alt=sse` returns `404`, try `global`, then `us-central1`, then `europe-west2`. It looked completely fine in quick manual tests, then broke in three ways at once during real use on 24 October 2026:
 
-1. **Silent TCP hangs killed the turn.** One Vertex region accepted the POST request, returned `200 OK`, and emitted zero SSE bytes. Because the old client walked regions one at a time, it sat on the stalled socket until `cue`'s outer 20-second stream inactivity watchdog killed the entire request without ever trying another region.
-2. **`for await` ignored `AbortSignal` while idle.** Consuming a Fetch `ReadableStream` with a plain `for await (const chunk of response.body)` loop only checks the abort flag *between* chunks. While a stalled server sends nothing, awaiting the next chunk can hang right through a timeout or user cancel.
-3. **HTTP 409 serving conflicts died without retry.** Console logs showed real Vertex 409 conflicts (`2026-10-24 21:27-21:30 AZT`) terminating calls immediately because the old code retried only `404`s.
+1. **Silent `200 OK` hangs killed the turn.** A region accepted the POST request, sent back `200 OK`, and emitted zero SSE bytes. Because the old loop walked regions one at a time, it sat on that dead socket until `cue`'s outer 20-second inactivity watchdog aborted the whole request without ever trying a second region.
+2. **`for await` ignored `AbortSignal` while silent.** Reading a Fetch `ReadableStream` with `for await (const chunk of response.body)` only checks `signal.aborted` *between* chunks. When nothing arrives, awaiting the next chunk can park right through a timeout or user cancel.
+3. **HTTP 409 conflicts died immediately.** Real console logs (`2026-10-24 21:27-21:30 AZT`) showed serving-side 409s killing calls outright because the old code only retried 404s.
 
-In commit `92fdf3b`, I replaced that sequential loop in `src/vertex-ai.js` with a four-layer reliability pipeline: hedged parallel regions, an abort-aware SSE reader, a 20-second first-chunk deadline with one retry round and watchdog keep-alive, and a hedged non-streaming `:generateContent` fallback.
+In commit `92fdf3b`, I ripped out the sequential loop in `src/vertex-ai.js` and replaced it with parallel regional hedging, an abort-aware SSE reader, a 20-second first-chunk deadline with one retry round plus watchdog keep-alive, and a hedged non-streaming `:generateContent` fallback.
 
 ## Racing candidate regions in parallel
 
-The idea behind hedged requests (popularised by Dean and Barroso's *The Tail at Scale*) is simple: instead of waiting 20 seconds to learn that `europe-west2` is sluggish before trying `us-central1`, fire all candidate regions concurrently and let the first healthy stream win.
+The idea behind hedged requests (from Dean and Barroso's *The Tail at Scale*) is simple: don't wait 20 seconds to discover `europe-west2` is having a bad minute before asking `us-central1`. Fire the candidate regions together and let the first stream that actually sends bytes win.
 
-In `streamVertexGenerateContent()`, the candidate set deduplicates the user's preferred location against three defaults:
+`streamVertexGenerateContent()` deduplicates the user's preferred region against three defaults:
 
 ```js
 // src/vertex-ai.js
@@ -35,7 +35,7 @@ const candidateLocations = Array.from(new Set([
 ]));
 ```
 
-Each location gets its own `AbortController`. `hedgedStream()` launches every regional attempt via `locations.map(...)`, and every attempt runs `fetchWithRetry()` (up to 3 tries with exponential backoff plus jitter on HTTP `429`, `409`, `500`, `502`, `503`, `504`) before consuming SSE frames. The instant *any* region emits its first real chunk (either a reasoning `thought` or an answer `token`), it claims `winner`, aborts every other controller, and clears the deadline timer:
+Each region gets its own `AbortController`. `hedgedStream()` launches every regional attempt concurrently, and each attempt runs `fetchWithRetry()` (up to 3 tries with exponential backoff plus jitter on HTTP `429`, `409`, `500`, `502`, `503`, `504`) before consuming SSE frames. The instant any region yields its first chunk (a `thought` or a `token`), it claims `winner`, aborts every other controller, and clears the deadline timer:
 
 ```js
 // src/vertex-ai.js
@@ -49,13 +49,13 @@ onChunk: (kind, text) => {
 }
 ```
 
-That `if (winner === location)` guard is essential. Even after calling `ctrl.abort()` on losing controllers, a buffered chunk already sitting in a loser's SSE line splitter might still invoke `onChunk` synchronously in the same microtask turn. Checking `winner === location` guarantees zero token interleaving from losing regions, a property locked down explicitly in `test/vertex-ai.test.js` (`hedge: fastest region wins, slow region output never leaks`).
+Checking `if (winner === location)` before forwarding isn't paranoia. Even after `ctrl.abort()`, a losing region can still have one buffered SSE line finishing in the same microtask turn. Locking forwarding strictly to `winner` guarantees slow regions never interleave garbage tokens into the live answer, which is locked down directly in `test/vertex-ai.test.js` (`hedge: fastest region wins, slow region output never leaks`).
 
-## Making SSE reads and backoff genuinely abort-aware
+## Making reads and backoff unwind immediately on abort
 
-Hedging only works if losing requests and stalled sockets actually unwind the moment they are aborted. Two helper primitives handle that in `src/vertex-ai.js`.
+Hedging falls apart if aborted losers hang around holding `Promise.all` open or keep stalled readers parked. Two tiny helpers in `src/vertex-ai.js` handle both.
 
-First, `sleep(ms, signal)` resolves immediately when `signal` aborts instead of waiting out the timer. If a losing region hit a `429` and is sitting in a 2-second backoff while `global` already won and finished a short answer, `Promise.all(attempts)` would otherwise hang waiting for the loser's `setTimeout` to expire.
+First, `sleep(ms, signal)` resolves early the moment `signal` fires. Without that, a losing region sitting in a 2-second `429` backoff would delay `Promise.all(attempts)` even after `global` already streamed a short answer and finished.
 
 Second, `readWithSignal(reader, signal)` races `reader.read()` directly against a one-shot `abort` listener:
 
@@ -84,7 +84,7 @@ function readWithSignal(reader, signal) {
 }
 ```
 
-Because `readWithSignal` returns `{ done: true }` on abort, `consumeVertexSseStream()` exits its loop cleanly rather than throwing. That created a subtle bug during early testing: a user-cancelled request returned `{ fullText: '', usage: null }` and looked like a successful empty answer. Adding an explicit abort check right after `attemptStreamRegion()` resolves closed that hole:
+Returning `{ done: true }` cleanly on abort immediately caused one sneaky bug in early tests: a user cancel made `consumeVertexSseStream()` exit quietly and look like a successful empty reply (`fullText: ''`). Adding an explicit abort check right after `attemptStreamRegion()` resolves closed that hole:
 
 ```js
 if (ctrl.signal.aborted) {
@@ -94,11 +94,11 @@ if (ctrl.signal.aborted) {
 }
 ```
 
-## First-chunk deadline, one retry round, and the silent keep-alive
+## First-chunk deadline, one retry round, and the 15-second keep-alive
 
-`runHedgeWithDeadline()` wraps `hedgedStream()` in an internal `AbortController` linked to both the caller's outer signal and a 20-second `FIRST_CHUNK_TIMEOUT_MS` timer. The timer clears as soon as `onFirstChunk` fires; once tokens are flowing, long answers are never cut off by the first-chunk deadline.
+`runHedgeWithDeadline()` wraps `hedgedStream()` with an internal `AbortController` wired to both the caller's outer signal and `FIRST_CHUNK_TIMEOUT_MS` (20 seconds). The timer clears the instant `onFirstChunk` fires, so once tokens start flowing, long answers are never cut short.
 
-If no region emits a single byte within 20 seconds, `runHedgeWithDeadline()` aborts all regions and throws an error tagged `code = 'FIRST_CHUNK_TIMEOUT'`. Notice why tagging the error matters:
+If no region sends a single chunk in 20 seconds, `runHedgeWithDeadline()` aborts all regions and throws an error tagged `code = 'FIRST_CHUNK_TIMEOUT'`. Tagging that error lets `streamVertexGenerateContent()` separate stalls from fast deterministic errors:
 
 ```js
 // src/vertex-ai.js
@@ -114,31 +114,31 @@ if (err && err.code === 'FIRST_CHUNK_TIMEOUT') {
 }
 ```
 
-A genuine stall earns one fresh hedge retry round. Fast deterministic failures (such as HTTP `404` across every region or an invalid project ID) skip the second 20-second wait and drop straight to the fallback stage.
+A silent stall gets one fresh retry round. Fast failures (404 everywhere, bad project ID) skip burning another 20 seconds and go straight to the fallback path.
 
-There was one remaining snag with `cue`'s architecture: `main.js` enforces its own 20-second `STREAM_INACTIVITY_MS` watchdog across all providers. If the first Vertex hedge stalled for 20 seconds and rolled into a retry round or the 45-second non-streaming fallback, `main.js` saw 20 seconds of silence and aborted the outer signal right as recovery began.
+There was still one clash left with `cue`'s host process: `main.js` runs its own 20-second `STREAM_INACTIVITY_MS` watchdog across all providers. Right as a Vertex stall finished its first 20-second deadline and rolled into the retry round or the 45-second fallback, `main.js` saw 20 seconds of silence and killed the outer signal.
 
-The fix is a 15-second keep-alive timer (`KEEPALIVE_MS = 15000`) inside `streamVertexGenerateContent()` that calls `onThought('')` until `forwardedAny` becomes `true`. In `main.js`, receiving a thought callback resets the inactivity watchdog, while empty strings are ignored by the renderer. The UI displays nothing spurious, and the outer watchdog stays out of the way until either recovery succeeds or the inner deadlines expire.
+The workaround is a 15-second timer (`KEEPALIVE_MS = 15000`) inside `streamVertexGenerateContent()` that calls `onThought('')` until `forwardedAny` turns true. `main.js` resets the watchdog on any thought callback while refusing to render empty strings, so nothing flickers in the UI and recovery gets to finish.
 
-## The zero-duplication fallback boundary
+## Never duplicating partial output
 
-If both streaming attempts yield nothing and `forwardedAny` is still `false`, `streamVertexGenerateContent()` runs a final 45-second hedged non-streaming `:generateContent` race (`generateVertexContent()`). Streaming endpoints occasionally misbehave under proxy or serving-tier congestion even when unary JSON generation succeeds; forwarding the unary response as a single `onToken(fb.fullText)` call saves the user's turn.
+If streaming finishes with `forwardedAny === false`, `streamVertexGenerateContent()` falls back to a 45-second hedged unary `:generateContent` call (`generateVertexContent()`) across the same regions and emits the answer via one `onToken(fb.fullText)` call. Occasionally SSE streaming gets wedged under serving congestion while unary JSON generation still answers fine.
 
-Conversely, if `forwardedAny` is already `true` and the winning stream drops halfway through an answer, `streamVertexGenerateContent()` refuses to fall back:
+On the other hand, once `forwardedAny` is already `true`:
 
 ```js
 // Anything already shown must never be duplicated by a fallback answer.
 if (forwardedAny) throw streamingError;
 ```
 
-Showing a partial answer followed by a clean error is honest; appending a brand-new complete answer onto the end of a half-streamed paragraph is confusing garbage. And if the fallback itself fails, `streamVertexGenerateContent()` rethrows `streamingError` rather than masking the root streaming failure with a secondary fallback error.
+Stopping mid-sentence with a real error is annoying; appending a brand-new full response onto the end of a half-rendered paragraph is worse. And if the fallback itself fails, we rethrow `streamingError` so the user sees the real streaming failure instead of a secondary fallback error.
 
-## Testing tail failures deterministically
+## Testing tail stalls offline
 
-None of this logic is trustworthy without deterministic fault injection. In `test/vertex-ai.test.js`, I used Node's built-in `node:test` runner and generated a real ephemeral 2048-bit RSA keypair via `crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })` so `createSignedJwt()` exercises real RS256 signing against a scripted `fetchImpl` mock.
+To verify every nasty corner without hitting Google Cloud, `test/vertex-ai.test.js` uses Node's built-in `node:test` runner and generates a real ephemeral 2048-bit RSA keypair via `crypto.generateKeyPairSync()` so `createSignedJwt()` signs for real against a scripted `fetchImpl` mock.
 
-The mock exposes `stalledBody()` (a `getReader()` whose `read()` returns a never-resolving promise) and `sseBody(chunks, { delayMs, failAfter })` so unit tests verify every nasty edge case in milliseconds: fastest region winning while slow regions abort without leaking chunks, user cancel aborting a stalled hedge promptly, `409`/`429` retry with backoff, mid-stream failure refusing to duplicate output via fallback, and clean failover when the preferred region returns `404`.
+The mock provides `stalledBody()` (a `getReader()` whose `read()` returns a never-resolving promise) and `sseBody(chunks, { delayMs, failAfter })`. That lets unit tests prove in milliseconds that slow regions abort cleanly without leaking chunks, user cancel exits a stalled hedge right away, 409/429 backoff works, mid-stream failure never falls back, and 404 on the preferred region fails over cleanly.
 
-## Trade-offs worth acknowledging
+## The obvious trade-off
 
-Immediate parallel hedging across three or four regions is not free. Every turn sends multiple concurrent requests to Vertex AI until the fastest region emits its first chunk, which slightly increases quota consumption and short-lived outbound connections compared to sequential calls. For an interactive single-user desktop assistant where tail latency hurts far more than a fraction of a second of aborted prefill, that trade-off paid for itself on day one. If I were running this behind a high-throughput multi-tenant server, I would add a staggered hedge delay (for example, launching backup regions only if the primary has not emitted a first byte after 400 ms) using the timing hooks already in `src/latency-tracer.js`.
+Firing 3 to 4 regions immediately isn't free: every turn sends extra short-lived prefill requests until the fastest region emits its first chunk. For an interactive single-user desktop app where tail latency is immediately painful, that small quota overhead was an easy trade. On a busy multi-tenant backend I'd add a staggered delay (launching backup regions only if the primary hasn't answered after ~400 ms) using the timing hooks already sitting in `src/latency-tracer.js`.

@@ -1,66 +1,62 @@
 ---
 title: "Quietly"
-subtitle: "Privacy-first Android app-importance engine with on-device adaptive screen-time calibration and behavioural intelligence"
-summary: "Own Kotlin and Jetpack Compose Android application (448 KB Kotlin) analysing 90 days of local UsageEvents with a 0–100 importance scoring model, timezone-safe session aggregation, regularised on-device calibration, and zero network permissions by default."
-rank: 5
+subtitle: "An offline Android app-importance assistant with timezone-safe UsageEvents tracking and local adaptive calibration"
+summary: "Solo Kotlin and Jetpack Compose Android app (448 KB Kotlin) that scores installed apps over 90 days of local UsageEvents, separates 'Remove' from 'Limit', and calibrates screen-time drift on device without an INTERNET permission."
+rank: 4
 category: "Mobile & Android"
 ownership: "own"
-ownershipLabel: "Own repository"
+ownershipLabel: "Own repo"
 repoUrl: "https://github.com/Razor573/Quietly"
-status: "Active · v2.0.0 · CI APK builds"
-timeframe: "Jul 2026 – Sep 2026"
+status: "Working v2.0.0 · CI APK builds"
+timeframe: "Jul – Sep 2026"
 stack: ["Kotlin", "Jetpack Compose", "Hilt", "Room SQLite", "WorkManager", "Android Keystore", "JUnit", "GitHub Actions"]
 highlights:
-  - "Built pure-Kotlin domain engines (ImportanceEngine, ScreenTimeAdaptiveModel, HabitIntelligenceEngine) decoupled from Android UI and backed by 5 unit test suites."
-  - "Fixed real Android telemetry bugs in UsageEventAggregator: local-timezone epoch day bucketing (UTC+4 boundary bug), multi-activity session tracking, and screen-off closing."
-  - "Enforced local-only privacy: no INTERNET permission for core features, Room SQLite v6 with covering indices, Keystore AES-256-GCM EncryptedSharedPreferences, and allowBackup=false."
+  - "Pure-Kotlin scoring, aggregation, calibration, and habit engines decoupled from Android UI and covered by 5 JUnit test suites."
+  - "Fixed real Android UsageEvents accuracy bugs: UTC+4 local-timezone day boundary drift, multi-activity double counting, and dangling screen-off sessions."
+  - "Stays completely local by default: no INTERNET permission for core features, Room SQLite v6 migrations, Keystore AES-256-GCM preferences, and allowBackup=false."
 diagramId: "quietly"
 featured: true
 ---
 
-## The problem
+## Why I built Quietly
 
-Standard Android screen-time dashboards treat every minute of phone usage as equal and push users towards blunt timers. In practice, spending 40 minutes in a banking, authenticator, or university study app is nothing like spending 40 minutes mindlessly reopening a distraction app, and an app you open once a month to check a visa or bank statement should never be flagged for uninstallation simply because its average daily minutes are low.
+Most Android screen-time apps treat every minute on your phone as the same thing. Spending 40 minutes reading lecture notes or sorting out a bank transfer gets lumped in with 40 minutes of reflexively reopening a social app. Even worse, "unused app" cleaners suggest uninstalling your authenticator or banking app just because you only open it twice a month.
 
-At the same time, raw Android `UsageStatsManager` data is surprisingly noisy. Pre-aggregated system buckets drift across timezone offsets, leave sessions open when the screen turns off, double-count multi-activity switches inside a single app, and leak passive screen-on time (such as a phone sitting awake on a desk). I wanted a completely offline Android tool that turned noisy OS telemetry into explainable, trustworthy recommendations without sending a single byte of personal behavioural data to a cloud server.
+I wanted a completely offline Android app that looked at 90 days of usage and answered a smarter question: which apps are actually essential, which ones are genuine time sinks to limit, and which ones are safe to uninstall? And I didn't want any of my usage history leaving the phone, so no accounts, no analytics, and no `INTERNET` permission for core functionality.
 
-## What I built
+## What's inside
 
-Quietly is an original, solo-authored Kotlin and Jetpack Compose application (`Razor573/Quietly`, 448 KB of Kotlin source across data, domain, DI, UI, worker, and test packages):
+Quietly (`Razor573/Quietly`) is my own solo Kotlin and Jetpack Compose codebase (around 448 KB of Kotlin across data, domain, Hilt DI, Compose UI, WorkManager, and tests):
 
-1. **Timezone-safe `UsageEventAggregator` (`domain/UsageEventAggregator.kt`, `data/source/UsageStatsSource.kt`).** Reconstructs accurate daily foreground durations and launch counts directly from raw Android `UsageEvents` (`ACTIVITY_RESUMED`, `ACTIVITY_PAUSED`, `ACTIVITY_STOPPED`, `SCREEN_INTERACTIVE`, `SCREEN_NON_INTERACTIVE`, and `KEYGUARD_SHOWN`). Tracks active activities per package via `activeActivitiesByPkg` so intra-app activity transitions do not inflate launch counts or clip sessions, closes open sessions on screen-off or handover to another package, and buckets epoch days in the device's local timezone rather than UTC.
-2. **90-day `ImportanceEngine` (`domain/ImportanceEngine.kt`, 337 lines).** Computes an explainable 0–100 score per installed app from five weighted signals: foreground time (up to 30 points, capped at 2 hours/day average), active days out of 90 (25 points), session frequency (20 points), linear recency decay over 90 days (15 points), and category base value (10 points). Apps in protected categories (`Finance`, `Banking`, `Security`, `Productivity`, `Accessibility`) or matching protected package prefixes receive a hard score floor of 70 and are strictly excluded from removal suggestions. Recommendations split into separate `REMOVE` (low importance, low recency) and `LIMIT` (high usage, distraction-prone) lists, each carrying a plain-English reason string and respecting per-app user overrides.
-3. **On-device adaptive calibration and behavioural intelligence (`domain/ml/ScreenTimeAdaptiveModel.kt`, `domain/intelligence/HabitIntelligenceEngine.kt`).** `ScreenTimeAdaptiveModel` learns per-device retention factors for active sessions, unbroken passive sessions (>25 minutes), and media playback from user-supplied ground-truth calibration samples (`calibration_samples` table added in Room migration 5 → 6), regularised with virtual prior anchors so a handful of samples cannot overfit wildly. `HabitIntelligenceEngine` (599 lines) adds diurnal time-series trajectory forecasting for end-of-day screen time, predictive goal-breach warnings before midnight, an attention fragmentation index (0–100), and behavioural persona classification.
-4. **Local persistence, security, and CI (`di/DatabaseModule.kt`, `data/prefs/SecurePreferences.kt`, `.github/workflows/ci.yml`).** Uses Room SQLite up to schema version 6 with explicit migrations (`MIGRATION_1_2` through `MIGRATION_5_6`, covering indices on `(dateEpochDay, totalTimeMs)` and `(packageName, dateEpochDay)`, plus cleanup of corrupted >24-hour rows), Android Keystore-backed `EncryptedSharedPreferences` (`AES256_SIV` keys and `AES256_GCM` values) for settings, `allowBackup="false"`, WorkManager background sync and 90%-limit reminders, five JUnit test suites, and a GitHub Actions pipeline that runs unit tests before assembling and releasing the APK.
+1. **Raw `UsageEvents` session aggregator (`UsageEventAggregator.kt`, `UsageStatsSource.kt`).** Instead of trusting Android's coarse pre-aggregated buckets, it reconstructs daily foreground durations and launches from raw `UsageEvents` (`ACTIVITY_RESUMED`, `ACTIVITY_PAUSED`, `ACTIVITY_STOPPED`, `SCREEN_INTERACTIVE`, `SCREEN_NON_INTERACTIVE`, and `KEYGUARD_SHOWN`). It tracks open activities per package in `activeActivitiesByPkg` so switching screens inside the same app doesn't double-count launches, closes sessions on screen-off or handover to another app, and buckets days in the device's local timezone.
+2. **90-day `ImportanceEngine` (`ImportanceEngine.kt`, 337 lines).** Scores every app from 0 to 100 across five signals: foreground time (30 pts, capped at 2 h/day average), active days out of 90 (25 pts), session frequency (20 pts), linear recency decay over 90 days (15 pts), and category base value (10 pts). Protected categories (`Finance`, `Banking`, `Security`, `Productivity`, `Accessibility`) and matching package prefixes get a hard floor of 70 and can never appear in removal suggestions. Recommendations split into `REMOVE` (low importance, unused) and `LIMIT` (high usage, distraction-prone), each with a plain-English reason string and per-app user overrides.
+3. **On-device calibration and habit engine (`ScreenTimeAdaptiveModel.kt`, `HabitIntelligenceEngine.kt`).** Because Android OEMs still leak passive screen-on time differently, `ScreenTimeAdaptiveModel` lets users anchor actual daily totals (stored in the `calibration_samples` table added in Room migration 5 → 6) and learns regularised retention factors for active sessions, unbroken passive sessions (>25 min), and media playback without overfitting on a handful of samples. `HabitIntelligenceEngine` (599 lines) adds diurnal end-of-day screen-time forecasts, goal-breach warnings before midnight, an attention fragmentation score (0–100), and persona labels.
+4. **Local storage and CI (`DatabaseModule.kt`, `SecurePreferences.kt`, `ci.yml`).** Room SQLite up to schema version 6 (`MIGRATION_1_2` through `MIGRATION_5_6`, covering indices on `(dateEpochDay, totalTimeMs)` and `(packageName, dateEpochDay)`, plus cleanup of corrupted >24 h rows), Android Keystore-backed `EncryptedSharedPreferences` (`AES256_SIV` keys, `AES256_GCM` values) for settings, `allowBackup="false"`, WorkManager daily sync and 90%-limit reminders, five JVM unit test suites, and GitHub Actions building and releasing the APK after tests pass.
 
 ## Architecture
 
-The diagram above highlights Quietly's strict boundary: every piece of data acquisition, aggregation, persistence, scoring, and UI lives inside the Android application sandbox with no network calls required.
+Everything stays inside the Android sandbox, as shown in the diagram above. The best architectural decision I made early on was keeping `UsageEventAggregator`, `ImportanceEngine`, `ScreenTimeAdaptiveModel`, and `HabitIntelligenceEngine` as pure Kotlin objects with zero Android framework imports. That means all the timezone edge cases, scoring floors, and calibration math run as fast JUnit tests on the JVM in CI without booting an emulator.
 
-Keeping `ImportanceEngine`, `UsageEventAggregator`, `ScreenTimeAdaptiveModel`, and `HabitIntelligenceEngine` as pure Kotlin objects free of Android framework dependencies means all scoring math, session boundary rules, and calibration updates run as fast JVM unit tests in CI (`UsageEventAggregatorTest`, `UsageStatsAccuracyTest`, `ScreenTimeAdaptiveModelTest`, `HabitIntelligenceEngineTest`, and `AppsViewModelTest`) without needing an emulator.
+## The hardest bug: matching Digital Wellbeing in UTC+4
 
-## Hardest technical challenge
+Building the Compose screens was straightforward; making the numbers actually match Android's own Digital Wellbeing took far more debugging than I expected.
 
-Getting screen-time totals to match Android's own Digital Wellbeing numbers across timezones and multi-activity apps was far harder than building the Compose UI. Early builds relied on coarse system stats and UTC epoch days, which broke visibly in Azerbaijan (UTC+4): late-evening usage spilled into the next day's bucket (`cbfc786`), and apps that spawned sub-activities (settings screens, media viewers, or in-app browsers) either closed foreground tracking prematurely or double-counted sessions (`5a81ed8`). On Android 11+, package-visibility restrictions also hid installed apps from the app catalogue (`0248192`).
+My first builds used UTC epoch days and simpler session pairing. Living in Baku (UTC+4) exposed that immediately (`cbfc786`): anything I used between midnight and 4 am landed on the wrong calendar day. Then I noticed multi-activity apps (apps opening internal viewers or settings activities) were either clipping foreground sessions short or inflating launch counts (`5a81ed8`), and Android 11+ package-visibility rules silently hid half my installed apps from the app list (`0248192`).
 
-Fixing accuracy meant dropping down to the raw `UsageEvents` stream, maintaining an active activity set per package (`activeActivitiesByPkg`), closing all open foreground sessions cleanly on `SCREEN_NON_INTERACTIVE` and `KEYGUARD_SHOWN` events, clamping dangling sessions at `nowMs`, and computing local-timezone midnight boundaries explicitly. When residual drift still remained from idle screen-on leakage on specific devices, I added `ScreenTimeAdaptiveModel` (`c4d5cc6`) so a user can anchor real daily totals and let the regularised retention model calibrate passive vs active sessions locally.
+Switching to the raw `UsageEvents` stream, tracking an active activity set per package, closing open sessions on `SCREEN_NON_INTERACTIVE` and `KEYGUARD_SHOWN`, clamping dangling sessions at `nowMs`, and computing local-timezone midnight boundaries explicitly finally brought the daily totals in line. Adding `ScreenTimeAdaptiveModel` (`c4d5cc6`) was the next step for handling residual OEM-specific passive screen-on drift.
 
-## Key decisions and trade-offs
+## Decisions and honest caveats
 
-- **Deterministic explainable scoring over black-box classification.** Every recommendation in `ImportanceEngine` outputs an exact numeric breakdown and a readable explanation string. When telling someone to remove an app from their phone, inspectability and hard safety floors (Finance/Security >= 70) beat opaque neural scores.
-- **Room SQLite + EncryptedSharedPreferences instead of SQLCipher.** Preferences and PIN/retention settings are encrypted via Android Keystore (`AES-256-GCM`), while aggregated daily usage counts live in standard Room SQLite inside Android's private app directory with `allowBackup="false"`. Note that earlier README copy implied database-level encryption; the actual code uses standard Room v6 plus encrypted preferences, avoiding SQLCipher's native APK size overhead while relying on Android's file-based encryption.
-- **No `INTERNET` permission by default.** Removing core network access eliminates an entire class of privacy concerns, at the cost of making rich Play Store app-category enrichment strictly opt-in.
+I chose a transparent weighted scoring model over an opaque classifier on purpose. If an app suggests uninstalling something from your phone, you should be able to read the exact reason string and trust that a hard rule keeps banking and security apps safe.
 
-## Current status
+One honest correction worth noting: an earlier draft of my README loosely phrased storage as "Encrypted storage: Room DB + EncryptedSharedPreferences." Reading `DatabaseModule.kt` directly, preferences use Android Keystore `AES-256-GCM` (`EncryptedSharedPreferences`), while Room SQLite itself is standard unencrypted SQLite inside Android's private app directory (protected by Android's file-based encryption and `allowBackup="false"`), not SQLCipher. Avoiding SQLCipher kept the APK small and simple, and I'd rather state what the code actually does than overclaim.
 
-Working Android app at version `2.0.0` (minSdk 26, compileSdk/targetSdk 35) with five unit test suites and automated GitHub Actions test + APK builds. The ML calibration infrastructure (`ScreenTimeAdaptiveModel` and `calibration_samples` Room migration v6) was landed in the latest commits (`c4d5cc6`) and is ready for longer multi-week real-device validation.
+## Status and what I'd do next
 
-## What I would do next
+Quietly builds cleanly at v2.0.0 (`minSdk 26`, `targetSdk 35`) with 5 test suites and CI APK releases. The ML calibration layer landed in the latest commits and still needs longer multi-week device testing across different Android OEMs.
 
-1. Update the README to match the Room v6 schema and state clearly that preferences (not SQLite pages) use `EncryptedSharedPreferences`.
-2. Add longitudinal evaluation tests on anonymised multi-week `UsageEvents` traces to measure calibration error reduction across different phone OEMs (Samsung, Pixel, Xiaomi).
-3. Replace `fallbackToDestructiveMigration()` in `DatabaseModule` with schema-export migration tests (`MigrationTestHelper`) so future schema changes can never silently wipe user history.
+Next steps: update the README so it reflects Room v6 accurately, replace `fallbackToDestructiveMigration()` in `DatabaseModule` with proper Room migration tests (`MigrationTestHelper`) so schema updates can never silently wipe history, and run a longer evaluation of `ScreenTimeAdaptiveModel` against real multi-week traces.
 
-## Repository
+## Repo
 
-Full Kotlin codebase, unit tests, and GitHub Actions workflow are public at [github.com/Razor573/Quietly](https://github.com/Razor573/Quietly).
+Source code, unit tests, and CI workflow are at [github.com/Razor573/Quietly](https://github.com/Razor573/Quietly).

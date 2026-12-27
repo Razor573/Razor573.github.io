@@ -1,65 +1,51 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { EDUCATION, PROFILE } from '../data/profile';
+import { EDUCATION } from '../data/profile';
 ---
 
 <BaseLayout
   title="About"
-  description="Background, academic path, engineering principles, and languages of Vagif Novruzov."
+  description="A bit more about Vagif Novruzov — studying CS at Leeds, originally from Baku, working on data science and AI systems."
 >
   <header class="page-header">
     <div class="container reveal">
-      <span class="eyebrow">About</span>
-      <h1>Vagif Novruzov</h1>
+      <h1>About</h1>
       <p class="lead">
-        Final-year BSc Computer Science student at the University of Leeds, focused on data science, applied machine learning, and the engineering behind reliable AI systems.
+        Final-year Computer Science student at the University of Leeds, originally from Baku, heading towards data science and AI engineering.
       </p>
     </div>
   </header>
 
   <section class="section">
-    <div class="container" style="display: grid; gap: 2.5rem;">
+    <div class="container" style="display: grid; gap: 2.25rem;">
       <div class="prose">
-        <h2>Academic path</h2>
         <p>
-          I started my undergraduate degree in Computer Engineering at Azerbaijan Technical University in Baku, completing my first two years there before continuing in BSc Computer Science at the University of Leeds, where I expect to graduate in 2027. My studies at Leeds are supported by the Azerbaijan State Programme scholarship.
+          I started out studying computer engineering at Azerbaijan Technical University in Baku for my first two years, then moved to the University of Leeds for BSc Computer Science on the Azerbaijan State Programme scholarship. I graduate in 2027, and I'm currently working on Master's applications in data science and AI.
         </p>
         <p>
-          I split the year between Leeds during term time and Baku during university breaks. Right now I am applying for postgraduate Master's programmes in data science and artificial intelligence engineering, and looking for engineering work where statistical discipline meets systems reliability.
+          During term time I'm in Leeds; over university breaks I'm back in Baku. I speak Azerbaijani natively, English and Russian fluently, and I'm working on getting my Spanish up to B2.
         </p>
 
-        <h2>How I approach engineering</h2>
+        <h2>What I actually enjoy working on</h2>
         <p>
-          A large share of my recent public work sits at the boundary where AI models meet real operating systems, shaky networks, and imperfect data. Most demos stop at the first working prompt or the default accuracy figure. The parts that interest me begin after that:
+          Most of the things on this site started because something annoyed me in real use or felt wrong when I read the usual tutorial version of it.
         </p>
-        <ul>
-          <li>
-            <strong>Explicit failure handling over happy-path demos.</strong> When a Vertex AI region stalls or returns HTTP 409, a desktop assistant should race candidate regions, abort losers cleanly, and fall back without duplicating tokens. When an Android agent holds an AccessibilityService active, the user needs a single persisted switch that stops tasks, clears queues, and lets banking apps open without destroying pairing state.
-          </li>
-          <li>
-            <strong>Honest evaluation framing.</strong> On highly imbalanced data such as credit card fraud (0.173% positive rate), plain accuracy is misleading. Putting SMOTE inside the training pipeline, judging models on PR-AUC, and translating confusion matrices into analyst workload forces the evaluation to reflect real costs.
-          </li>
-          <li>
-            <strong>Transparent stewardship on forks.</strong> Several of my most substantial repositories are long-lived forks of active open-source projects (<code>Mika</code>, <code>cue</code>, <code>nus-companion</code>). Throughout this site I separate upstream code from my own contributions explicitly, down to file paths and commit history.
-          </li>
-        </ul>
+        <p>
+          When I looked at fraud-detection tutorials, almost all of them printed 99.8% accuracy on a dataset where 99.83% of rows are legitimate and called it a day. When I ran an Android AI agent on my own phone, my banking apps refused to open unless I manually fought the agent's own recovery loop every single time. When I used Vertex AI interactively from desktop software, one stalled region hung the whole turn until a 20-second timeout killed it.
+        </p>
+        <p>
+          Those messy edges, where models meet real operating systems, shaky networks, timezone bugs, or skewed data, are the bits I find genuinely interesting.
+        </p>
 
-        <h2>Languages</h2>
+        <h2>A note on forks</h2>
         <p>
-          I work comfortably across multiple languages and technical communities:
+          Two of the five projects featured here (<code>Mika</code> and <code>cue</code>) are forks of active open-source repos, and <code>SPECTRALx</code> was built with a team for NASA Space Apps 2026. On every page I try to be completely explicit about what upstream or teammates built versus what I wrote myself, down to file paths and commit hashes. If you click through to GitHub, the git log matches what's written here.
         </p>
-        <ul>
-          {PROFILE.languages.map((lang) => (
-            <li>
-              <strong>{lang.name}</strong> — {lang.level}
-            </li>
-          ))}
-        </ul>
       </div>
 
       <div>
-        <span class="eyebrow">Education Summary</span>
-        <div class="info-grid" style="margin-top: 0.5rem;">
+        <h2 style="margin-bottom: 1rem;">Education</h2>
+        <div class="info-grid">
           {EDUCATION.map((edu) => (
             <article class="info-panel">
               <div class="mono muted" style="font-size: 0.78rem; margin-bottom: 0.35rem;">{edu.period} · {edu.location}</div>
@@ -75,11 +61,12 @@ import { EDUCATION, PROFILE } from '../data/profile';
         </div>
       </div>
 
-      <div class="btn-row">
-        <a href="/projects" class="btn btn-primary">Explore case studies</a>
-        <a href="/cv" class="btn btn-secondary">View printable CV</a>
-        <a href="/contact" class="btn btn-secondary">Get in touch</a>
-      </div>
+      <nav class="inline-links" aria-label="Next pages">
+        <a href="/projects">Projects &rarr;</a>
+        <a href="/timeline">Experience &amp; timeline &rarr;</a>
+        <a href="/cv">Printable CV &rarr;</a>
+        <a href="/contact">Contact &rarr;</a>
+      </nav>
     </div>
   </section>
 </BaseLayout>
