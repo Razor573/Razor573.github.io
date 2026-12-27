@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="The requested page could not be found." noindex={true}>
+  <section class="section">
+    <div class="container reveal" style="padding-block: 3rem;">
+      <span class="eyebrow">HTTP 404</span>
+      <h1>Page not found</h1>
+      <p class="lead">
+        Nothing lives at this path. You can head back to the home page, browse the six verified case studies, or read the technical blog.
+      </p>
+      <div class="btn-row" style="margin-top: 1.5rem;">
+        <a href="/" class="btn btn-primary">Return home</a>
+        <a href="/projects" class="btn btn-secondary">Projects</a>
+        <a href="/blog" class="btn btn-secondary">Blog</a>
+        <a href="/cv" class="btn btn-secondary">Printable CV</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

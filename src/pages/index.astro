@@ -1,0 +1,179 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROFILE } from '../data/profile';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.rank - b.data.rank);
+const leadProjects = projects.slice(0, 2);
+const moreProjects = projects.slice(2);
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+function badgeClass(ownership: 'own' | 'fork' | 'team') {
+  if (ownership === 'own') return 'badge badge-own';
+  if (ownership === 'fork') return 'badge badge-fork';
+  return 'badge badge-team';
+}
+
+function formatDate(d: Date) {
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+---
+
+<BaseLayout title={PROFILE.name} description={PROFILE.oneLiner}>
+  <section class="hero-block">
+    <div class="container reveal">
+      <div class="hero-meta">
+        <span>BSc Computer Science · University of Leeds (2027)</span>
+        <span>Azerbaijan State Programme Scholar</span>
+        <span>{PROFILE.locations}</span>
+      </div>
+      <h1 class="hero-title">Engineering reliable AI systems and data-driven software.</h1>
+      <p class="hero-intro">{PROFILE.oneLiner}</p>
+      <div class="btn-row">
+        <a href="/projects" class="btn btn-primary">Read case studies</a>
+        <a href="/blog" class="btn btn-secondary">Technical writing</a>
+        <a href="/cv" class="btn btn-secondary">Printable CV</a>
+        <a href={PROFILE.githubUrl} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="featured-work-heading">
+    <div class="container">
+      <div class="section-heading-row">
+        <div>
+          <span class="eyebrow">Selected Work · 01–06</span>
+          <h2 id="featured-work-heading">Featured projects</h2>
+        </div>
+        <a href="/projects" class="mono" style="font-size: 0.85rem;">View all projects &rarr;</a>
+      </div>
+
+      <div class="ledger-list">
+        {leadProjects.map((project, idx) => (
+          <article class="project-card project-card-lead">
+            <div class="project-num">0{idx + 1}</div>
+            <div style="display: grid; gap: 0.75rem;">
+              <div class="project-card-top">
+                <h3>
+                  <a href={`/projects/${project.id}`}>{project.data.title}</a>
+                </h3>
+                <span class={badgeClass(project.data.ownership)}>{project.data.ownershipLabel}</span>
+              </div>
+              <p class="project-subtitle">{project.data.summary}</p>
+              <ul class="project-highlights">
+                {project.data.highlights.slice(0, 3).map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+              <div class="project-footer">
+                <ul class="tag-list" aria-label="Technologies">
+                  {project.data.stack.slice(0, 5).map((tech) => (
+                    <li class="tag">{tech}</li>
+                  ))}
+                </ul>
+                <div class="project-links">
+                  <a href={`/projects/${project.id}`}>Read case study &rarr;</a>
+                  <a href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">Repository</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+
+        <div class="project-grid-2">
+          {moreProjects.map((project, idx) => (
+            <article class="project-card">
+              <div class="project-card-top">
+                <span class="mono muted" style="font-size: 0.8rem;">0{idx + 3} · {project.data.category}</span>
+                <span class={badgeClass(project.data.ownership)}>{project.data.ownershipLabel}</span>
+              </div>
+              <h3>
+                <a href={`/projects/${project.id}`}>{project.data.title}</a>
+              </h3>
+              <p class="project-subtitle">{project.data.summary}</p>
+              <div class="project-footer" style="margin-top: auto;">
+                <ul class="tag-list" aria-label="Technologies">
+                  {project.data.stack.slice(0, 3).map((tech) => (
+                    <li class="tag">{tech}</li>
+                  ))}
+                </ul>
+                <div class="project-links">
+                  <a href={`/projects/${project.id}`}>Case study &rarr;</a>
+                  <a href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">Repo</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="writing-heading">
+    <div class="container">
+      <div class="section-heading-row">
+        <div>
+          <span class="eyebrow">Engineering Notes</span>
+          <h2 id="writing-heading">Technical writing</h2>
+        </div>
+        <a href="/blog" class="mono" style="font-size: 0.85rem;">All posts &rarr;</a>
+      </div>
+
+      <div class="post-list">
+        {posts.map((post) => (
+          <article class="post-row">
+            <div class="post-date">{formatDate(post.data.pubDate)}</div>
+            <div>
+              <h3>
+                <a href={`/blog/${post.id}`}>{post.data.title}</a>
+              </h3>
+              <p>{post.data.description}</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center;">
+                <span class="mono muted" style="font-size: 0.78rem;">{post.data.readingTime}</span>
+                <ul class="tag-list" aria-label="Tags">
+                  {post.data.tags.map((tag) => (
+                    <li class="tag">{tag}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="background-heading">
+    <div class="container">
+      <span class="eyebrow">Background</span>
+      <h2 id="background-heading">Focus &amp; academic trajectory</h2>
+      <div class="info-grid" style="margin-top: 1.25rem;">
+        <div class="info-panel">
+          <h3>Education</h3>
+          <p class="muted" style="font-size: 0.94rem; margin-bottom: 0.5rem;">
+            Final-year BSc Computer Science at the University of Leeds (graduating 2027), following two years of Computer Engineering at Azerbaijan Technical University. Funded by the Azerbaijan State Programme scholarship.
+          </p>
+          <a href="/timeline" class="mono" style="font-size: 0.82rem;">Full timeline &rarr;</a>
+        </div>
+        <div class="info-panel">
+          <h3>Target direction</h3>
+          <p class="muted" style="font-size: 0.94rem; margin-bottom: 0.5rem;">
+            Data science and AI engineering, with MSc applications in progress. Particular interest in evaluation framing, multi-region LLM reliability, tool protocols, and on-device modelling.
+          </p>
+          <a href="/skills" class="mono" style="font-size: 0.82rem;">Verified skills &rarr;</a>
+        </div>
+        <div class="info-panel">
+          <h3>Languages &amp; location</h3>
+          <p class="muted" style="font-size: 0.94rem; margin-bottom: 0.5rem;">
+            Azerbaijani (native), English (fluent), Russian (fluent), Spanish (learning towards B2). Based in Leeds during term time and Baku during university breaks.
+          </p>
+          <a href="/about" class="mono" style="font-size: 0.82rem;">More about me &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

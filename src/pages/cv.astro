@@ -1,0 +1,134 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { EDUCATION, EXPERIENCE, PROFILE, SKILL_GROUPS } from '../data/profile';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.rank - b.data.rank);
+---
+
+<BaseLayout
+  title="Curriculum Vitae"
+  description="Printable one-to-two page CV of Vagif Novruzov, generated from verified education, open-source contributions, and public repositories."
+>
+  <section class="section">
+    <div class="container">
+      <div class="cv-toolbar no-print">
+        <div>
+          <span class="eyebrow" style="margin-bottom: 0.2rem;">Printable A4 Layout · Verified Facts Only</span>
+          <div style="font-size: 0.92rem; color: var(--ink-secondary);">
+            Generated from the same structured records as the portfolio. Use your browser's print dialog to export a clean 1–2 page PDF.
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="print-cv-btn">Print / Save as PDF</button>
+          <a href="/projects" class="btn btn-secondary">Case studies</a>
+        </div>
+      </div>
+
+      <article class="cv-sheet" aria-label="Curriculum Vitae of Vagif Novruzov">
+        <header class="cv-head">
+          <div>
+            <h1>{PROFILE.name}</h1>
+            <div style="color: var(--ink-secondary); font-size: 0.96rem;">
+              Final-Year BSc Computer Science · Data Science &amp; AI Engineering
+            </div>
+          </div>
+          <div class="cv-contact">
+            <div>{PROFILE.locations}</div>
+            <div><a href={PROFILE.siteUrl}>razor573.github.io</a></div>
+            <div><a href={PROFILE.githubUrl}>github.com/Razor573</a></div>
+            <div><a href={PROFILE.linkedinUrl}>linkedin.com/in/vagif-novruzov</a></div>
+          </div>
+        </header>
+
+        <section class="cv-section">
+          <h2 class="cv-section-title">Education</h2>
+          {EDUCATION.map((edu) => (
+            <div class="cv-entry">
+              <div class="cv-entry-head">
+                <span class="cv-entry-title">{edu.institution} — {edu.degree}</span>
+                <span class="cv-entry-period">{edu.period}</span>
+              </div>
+              <div class="cv-entry-sub">{edu.location}</div>
+              <ul class="cv-bullets">
+                {edu.details.map((d) => (
+                  <li>{d}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+
+        <section class="cv-section">
+          <h2 class="cv-section-title">Technical &amp; Open-Source Experience</h2>
+          {EXPERIENCE.map((exp) => (
+            <div class="cv-entry">
+              <div class="cv-entry-head">
+                <span class="cv-entry-title">{exp.role} · {exp.organisation}</span>
+                <span class="cv-entry-period">{exp.period}</span>
+              </div>
+              <div class="cv-entry-sub">{exp.type} · {exp.location}</div>
+              <ul class="cv-bullets">
+                {exp.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+
+        <section class="cv-section">
+          <h2 class="cv-section-title">Selected Projects</h2>
+          {projects.map((p) => (
+            <div class="cv-entry">
+              <div class="cv-entry-head">
+                <span class="cv-entry-title">
+                  {p.data.title} <span style="font-weight: 400; color: var(--ink-muted);">({p.data.ownershipLabel})</span>
+                </span>
+                <span class="cv-entry-period">{p.data.timeframe}</span>
+              </div>
+              <div class="cv-entry-sub">
+                {p.data.stack.slice(0, 6).join(' · ')} — <a href={p.data.repoUrl}>{p.data.repoUrl.replace('https://', '')}</a>
+              </div>
+              <ul class="cv-bullets">
+                <li>{p.data.summary}</li>
+                {p.data.highlights.slice(0, 2).map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+
+        <section class="cv-section">
+          <h2 class="cv-section-title">Technical Skills</h2>
+          <div class="cv-skills-grid">
+            {SKILL_GROUPS.map((group) => (
+              <div>
+                <strong>{group.category}:</strong> {group.items.map((i) => i.name).join(', ')}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="cv-section">
+          <h2 class="cv-section-title">Languages</h2>
+          <div style="font-size: 0.92rem; color: var(--ink-secondary);">
+            {PROFILE.languages.map((l) => `${l.name} (${l.level})`).join(' · ')}
+          </div>
+        </section>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('print-cv-btn');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        window.print();
+      });
+    }
+  })();
+</script>

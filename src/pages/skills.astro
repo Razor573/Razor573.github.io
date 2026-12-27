@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROFILE, SKILL_GROUPS } from '../data/profile';
+---
+
+<BaseLayout
+  title="Skills"
+  description="Technical skills and languages of Vagif Novruzov, each mapped directly to public repositories and verified implementations."
+>
+  <header class="page-header">
+    <div class="container reveal">
+      <span class="eyebrow">Verified Technical Inventory</span>
+      <h1>Skills</h1>
+      <p class="lead">
+        Every tool, language, and technique listed below is backed by code you can read in my public repositories. No self-assigned percentage bars or speculative buzzwords.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 2rem;">
+      <div class="info-grid">
+        {SKILL_GROUPS.map((group) => (
+          <section class="info-panel" aria-label={group.category}>
+            <span class="eyebrow" style="margin-bottom: 0.4rem;">{group.category}</span>
+            <p class="muted" style="font-size: 0.9rem; margin-bottom: 0.85rem;">{group.description}</p>
+            <ul class="skill-list">
+              {group.items.map((item) => (
+                <li class="skill-item">
+                  <div class="skill-name">
+                    {item.projectSlug ? (
+                      <a href={`/projects/${item.projectSlug}`} style="color: var(--ink); text-decoration-color: var(--border-strong);">
+                        {item.name}
+                      </a>
+                    ) : (
+                      item.name
+                    )}
+                  </div>
+                  <p class="skill-evidence">{item.evidence}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <section class="info-panel" aria-labelledby="spoken-languages-heading">
+        <span class="eyebrow">Human Languages</span>
+        <h2 id="spoken-languages-heading" style="font-size: 1.45rem; margin-bottom: 1rem;">Languages</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+          {PROFILE.languages.map((lang) => (
+            <div style="padding: 0.85rem 1rem; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm);">
+              <div style="font-weight: 600; color: var(--ink);">{lang.name}</div>
+              <div class="mono muted" style="font-size: 0.82rem; margin-top: 0.2rem;">{lang.level}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>

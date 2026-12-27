@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+function formatDate(d: Date) {
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+---
+
+<BaseLayout
+  title="Blog"
+  description="Technical writing by Vagif Novruzov on Android agent architecture, multi-region LLM reliability, and maintaining long-lived open-source forks."
+>
+  <header class="page-header">
+    <div class="container reveal">
+      <span class="eyebrow">Technical Writing</span>
+      <h1>Blog</h1>
+      <p class="lead">
+        Long-form notes written directly from production bugs, race conditions, and architectural trade-offs encountered in my public repositories.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="post-list">
+        {posts.map((post) => (
+          <article class="post-row">
+            <div class="post-date">{formatDate(post.data.pubDate)}</div>
+            <div>
+              <h3>
+                <a href={`/blog/${post.id}`}>{post.data.title}</a>
+              </h3>
+              <p>{post.data.description}</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center;">
+                <span class="mono muted" style="font-size: 0.78rem;">{post.data.readingTime}</span>
+                <ul class="tag-list" aria-label="Post tags">
+                  {post.data.tags.map((tag) => (
+                    <li class="tag">{tag}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

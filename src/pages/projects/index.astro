@@ -1,0 +1,102 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.rank - b.data.rank);
+const categories = ['All', 'AI Systems', 'Mobile & Android', 'Data Science & ML', 'Scientific & Web'];
+
+function badgeClass(ownership: 'own' | 'fork' | 'team') {
+  if (ownership === 'own') return 'badge badge-own';
+  if (ownership === 'fork') return 'badge badge-fork';
+  return 'badge badge-team';
+}
+---
+
+<BaseLayout
+  title="Projects"
+  description="Curated case studies of Vagif Novruzov's public engineering work across AI systems, Android, data science, and scientific web tools."
+>
+  <header class="page-header">
+    <div class="container reveal">
+      <span class="eyebrow">Case Studies · Verified from Git History</span>
+      <h1>Projects</h1>
+      <p class="lead">
+        Six selected repositories audited directly from code, READMEs, and commit history. Where a project is a fork or a team hackathon entry, the boundary between upstream or team code and my own contribution is stated explicitly.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label="Filter projects by category">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class="filter-btn"
+            data-filter={cat}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div class="ledger-list" id="projects-ledger">
+        {projects.map((project, idx) => (
+          <article class="project-card project-card-lead" data-category={project.data.category}>
+            <div class="project-num">0{idx + 1}</div>
+            <div style="display: grid; gap: 0.75rem;">
+              <div class="project-card-top">
+                <div>
+                  <span class="mono muted" style="font-size: 0.78rem; display: block; margin-bottom: 0.2rem;">
+                    {project.data.category} · {project.data.timeframe} · {project.data.status}
+                  </span>
+                  <h3>
+                    <a href={`/projects/${project.id}`}>{project.data.title}</a>
+                  </h3>
+                </div>
+                <span class={badgeClass(project.data.ownership)}>{project.data.ownershipLabel}</span>
+              </div>
+              <p class="project-subtitle">{project.data.summary}</p>
+              <ul class="project-highlights">
+                {project.data.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+              <div class="project-footer">
+                <ul class="tag-list" aria-label="Technologies">
+                  {project.data.stack.map((tech) => (
+                    <li class="tag">{tech}</li>
+                  ))}
+                </ul>
+                <div class="project-links">
+                  <a href={`/projects/${project.id}`}>Read full case study &rarr;</a>
+                  <a href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">GitHub repo</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var buttons = document.querySelectorAll('.filter-btn');
+    var cards = document.querySelectorAll('#projects-ledger [data-category]');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var filter = btn.getAttribute('data-filter');
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        cards.forEach(function (card) {
+          var match = filter === 'All' || card.getAttribute('data-category') === filter;
+          card.style.display = match ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,134 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectDiagram from '../../components/diagrams/ProjectDiagram.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content, headings } = await render(project);
+
+const allProjects = (await getCollection('projects')).sort((a, b) => a.data.rank - b.data.rank);
+const currentIndex = allProjects.findIndex((p) => p.id === project.id);
+const prevProject = currentIndex > 0 ? allProjects[currentIndex - 1] : null;
+const nextProject = currentIndex < allProjects.length - 1 ? allProjects[currentIndex + 1] : null;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+function badgeClass(ownership: 'own' | 'fork' | 'team') {
+  if (ownership === 'own') return 'badge badge-own';
+  if (ownership === 'fork') return 'badge badge-fork';
+  return 'badge badge-team';
+}
+---
+
+<BaseLayout title={project.data.title} description={project.data.summary} ogType="article">
+  <header class="page-header">
+    <div class="container reveal">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+        <a href="/projects" class="mono" style="font-size: 0.82rem; text-decoration: none;">&larr; All projects</a>
+        <span class={badgeClass(project.data.ownership)}>{project.data.ownershipLabel}</span>
+      </div>
+      <h1>{project.data.title}</h1>
+      <p class="lead">{project.data.subtitle}</p>
+
+      <div class="btn-row" style="margin-top: 1.35rem;">
+        <a href={project.data.repoUrl} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+          View repository on GitHub
+        </a>
+        {project.data.companionRepoUrl && (
+          <a
+            href={project.data.companionRepoUrl}
+            class="btn btn-secondary"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {project.data.companionRepoLabel ?? 'Companion repository'}
+          </a>
+        )}
+      </div>
+
+      <dl class="meta-grid">
+        <div class="meta-item">
+          <dt>Category</dt>
+          <dd>{project.data.category}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Status</dt>
+          <dd>{project.data.status}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Active period</dt>
+          <dd class="mono">{project.data.timeframe}</dd>
+        </div>
+        {project.data.upstreamRepo && (
+          <div class="meta-item">
+            <dt>Upstream base</dt>
+            <dd class="mono">{project.data.upstreamRepo}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="article-layout">
+      <div>
+        <section id="architecture-diagram" aria-label="System architecture diagram">
+          <ProjectDiagram id={project.data.diagramId} />
+        </section>
+
+        <article class="prose">
+          <Content />
+        </article>
+
+        <div style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+          <div class="mono muted" style="font-size: 0.78rem; margin-bottom: 0.65rem;">STACK</div>
+          <ul class="tag-list">
+            {project.data.stack.map((tech) => (
+              <li class="tag">{tech}</li>
+            ))}
+          </ul>
+        </div>
+
+        <nav
+          aria-label="Adjacent case studies"
+          style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);"
+        >
+          <div>
+            {prevProject && (
+              <a href={`/projects/${prevProject.id}`} class="mono" style="font-size: 0.84rem;">
+                &larr; {prevProject.data.title}
+              </a>
+            )}
+          </div>
+          <div>
+            {nextProject && (
+              <a href={`/projects/${nextProject.id}`} class="mono" style="font-size: 0.84rem;">
+                {nextProject.data.title} &rarr;
+              </a>
+            )}
+          </div>
+        </nav>
+      </div>
+
+      <aside class="article-sidebar" aria-label="On this page">
+        <div class="toc-title">Contents</div>
+        <ul class="toc-list">
+          <li><a href="#architecture-diagram">Architecture diagram</a></li>
+          {tocHeadings.map((heading) => (
+            <li class={`depth-${heading.depth}`}>
+              <a href={`#${heading.slug}`}>{heading.text}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

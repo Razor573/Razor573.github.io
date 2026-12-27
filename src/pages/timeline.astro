@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { EDUCATION, EXPERIENCE, TIMELINE } from '../data/profile';
+---
+
+<BaseLayout
+  title="Timeline"
+  description="Education, scholarship, open-source contributions, and engineering timeline of Vagif Novruzov."
+>
+  <header class="page-header">
+    <div class="container reveal">
+      <span class="eyebrow">Education &amp; Engineering Chronology</span>
+      <h1>Experience &amp; Education</h1>
+      <p class="lead">
+        Academic progression from Baku to Leeds alongside verified open-source, hackathon, and independent engineering milestones.
+      </p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="experience-heading">
+    <div class="container">
+      <span class="eyebrow">Technical Contributions</span>
+      <h2 id="experience-heading">Open-Source &amp; Engineering Experience</h2>
+      <div style="display: grid; gap: 1.25rem; margin-top: 1.25rem;">
+        {EXPERIENCE.map((item) => (
+          <article class="info-panel">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; align-items: baseline; margin-bottom: 0.35rem;">
+              <h3 style="margin: 0;">{item.role}</h3>
+              <span class="mono muted" style="font-size: 0.82rem;">{item.period}</span>
+            </div>
+            <div class="mono" style="font-size: 0.82rem; color: var(--accent); margin-bottom: 0.65rem;">
+              {item.organisation} · {item.location}
+            </div>
+            <p style="color: var(--ink-secondary); margin-bottom: 0.75rem; font-size: 0.96rem;">{item.summary}</p>
+            <ul style="margin: 0; padding-left: 1.2rem; color: var(--ink-secondary); font-size: 0.92rem;">
+              {item.bullets.map((b) => (
+                <li style="margin-bottom: 0.35rem;">{b}</li>
+              ))}
+            </ul>
+            {item.repoUrl && (
+              <div style="margin-top: 0.85rem;">
+                <a href={item.repoUrl} class="mono" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">
+                  Inspect public commit history &rarr;
+                </a>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="education-heading">
+    <div class="container">
+      <span class="eyebrow">Academic Record</span>
+      <h2 id="education-heading">Education</h2>
+      <div class="info-grid" style="margin-top: 1.25rem;">
+        {EDUCATION.map((edu) => (
+          <article class="info-panel">
+            <div class="mono muted" style="font-size: 0.8rem; margin-bottom: 0.35rem;">{edu.period}</div>
+            <h3>{edu.institution}</h3>
+            <p style="color: var(--accent); font-weight: 500; margin-bottom: 0.65rem;">{edu.degree}</p>
+            <p class="mono muted" style="font-size: 0.8rem; margin-bottom: 0.75rem;">{edu.location}</p>
+            <ul style="margin: 0; padding-left: 1.15rem; color: var(--ink-secondary); font-size: 0.92rem;">
+              {edu.details.map((d) => (
+                <li style="margin-bottom: 0.35rem;">{d}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="chronology-heading">
+    <div class="container">
+      <span class="eyebrow">Milestone Ledger</span>
+      <h2 id="chronology-heading">Chronological Timeline</h2>
+      <ol class="timeline-list" style="margin-top: 1.5rem;">
+        {TIMELINE.map((entry) => (
+          <li class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-period">{entry.period} · {entry.category}</div>
+            <h3 style="margin-bottom: 0.25rem;">
+              {entry.href ? (
+                <a href={entry.href} style="color: var(--ink); text-decoration: none;">
+                  {entry.title}
+                </a>
+              ) : (
+                entry.title
+              )}
+            </h3>
+            <div class="mono muted" style="font-size: 0.82rem; margin-bottom: 0.45rem;">{entry.subtitle}</div>
+            <p style="color: var(--ink-secondary); max-width: 66ch; margin-bottom: 0; font-size: 0.95rem;">
+              {entry.description}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
