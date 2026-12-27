@@ -20,7 +20,7 @@ const projects = defineCollection({
     timeframe: z.string(),
     stack: z.array(z.string()),
     highlights: z.array(z.string()),
-    diagramId: z.enum(['mika', 'cue', 'spectralx', 'nus-companion', 'quietly', 'fraud']),
+    diagramId: z.enum(['mika', 'cue', 'spectralx', 'quietly', 'fraud']),
     featured: z.boolean().default(true),
   }),
 });

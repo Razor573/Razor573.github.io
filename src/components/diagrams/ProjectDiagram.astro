@@ -2,12 +2,11 @@
 import MikaDiagram from './MikaDiagram.astro';
 import CueDiagram from './CueDiagram.astro';
 import SpectralxDiagram from './SpectralxDiagram.astro';
-import NusCompanionDiagram from './NusCompanionDiagram.astro';
 import QuietlyDiagram from './QuietlyDiagram.astro';
 import FraudDiagram from './FraudDiagram.astro';
 
 interface Props {
-  id: 'mika' | 'cue' | 'spectralx' | 'nus-companion' | 'quietly' | 'fraud';
+  id: 'mika' | 'cue' | 'spectralx' | 'quietly' | 'fraud';
 }
 
 const { id } = Astro.props;
@@ -16,6 +15,5 @@ const { id } = Astro.props;
 {id === 'mika' && <MikaDiagram />}
 {id === 'cue' && <CueDiagram />}
 {id === 'spectralx' && <SpectralxDiagram />}
-{id === 'nus-companion' && <NusCompanionDiagram />}
 {id === 'quietly' && <QuietlyDiagram />}
 {id === 'fraud' && <FraudDiagram />}
