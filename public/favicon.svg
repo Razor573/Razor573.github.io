@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="VN monogram">
+  <rect width="64" height="64" rx="14" fill="#171614"/>
+  <rect x="4" y="4" width="56" height="56" rx="10" fill="none" stroke="#4FB3C6" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M16 19h5.6l6.7 19.6L35 19h5.3l-9.6 26h-5.1L16 19zm24.4 0h4.9l10.2 17.8V19H60v26h-4.7L45 27v18h-4.6V19z" fill="#FAF9F6" transform="translate(-6 0) scale(0.96 1)"/>
+  <circle cx="52" cy="44" r="3" fill="#4FB3C6"/>
+</svg>
