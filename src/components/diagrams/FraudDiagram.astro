@@ -1,0 +1,98 @@
+---
+// Theme-aware SVG architecture diagram for Credit Card Fraud Detection
+---
+<figure class="diagram-figure">
+  <div class="diagram-header">
+    <span>PIPELINE · CREDIT CARD FRAUD DETECTION (IMBALANCED ML)</span>
+    <span>PYTHON / SCIKIT-LEARN / XGBOOST</span>
+  </div>
+  <div class="diagram-canvas">
+    <svg viewBox="0 0 860 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fraud-diag-title fraud-diag-desc">
+      <title id="fraud-diag-title">Credit Card Fraud Detection leakage-safe pipeline architecture</title>
+      <desc id="fraud-diag-desc">Shows ULB 284,807 transaction dataset flowing through EDA and stratified 80/20 split into an imblearn.Pipeline keeping SMOTE strictly inside training folds, evaluating Logistic Regression, Random Forest, and XGBoost on PR-AUC and business impact simulation.</desc>
+      <defs>
+        <pattern id="grid-f" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M 32 0 L 0 0 0 32" fill="none" stroke="var(--diag-grid)" stroke-width="0.6" />
+        </pattern>
+        <marker id="arr-f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-arrow)" />
+        </marker>
+        <marker id="arr-f-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-accent)" />
+        </marker>
+      </defs>
+
+      <rect width="860" height="390" fill="url(#grid-f)" />
+
+      <!-- Boundary: Training-Only SMOTE Isolation -->
+      <rect x="276" y="20" width="308" height="274" rx="10" fill="none" stroke="var(--diag-rose)" stroke-width="1.4" stroke-dasharray="7,4" />
+      <text x="290" y="40" font-family="var(--font-mono)" font-size="10.5" font-weight="500" fill="var(--diag-rose)">TRAINING FOLD ONLY (imblearn.Pipeline)</text>
+
+      <!-- Arrows -->
+      <path d="M 224 102 L 296 102" fill="none" stroke="var(--diag-arrow)" stroke-width="1.5" marker-end="url(#arr-f)" />
+      <path d="M 224 230 L 616 230" fill="none" stroke="var(--diag-accent)" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-f-accent)" />
+      <path d="M 430 138 L 430 174" fill="none" stroke="var(--diag-arrow)" stroke-width="1.5" marker-end="url(#arr-f)" />
+      <path d="M 564 224 L 616 120" fill="none" stroke="var(--diag-accent)" stroke-width="1.5" marker-end="url(#arr-f-accent)" />
+      <path d="M 728 158 L 728 190" fill="none" stroke="var(--diag-arrow)" stroke-width="1.5" marker-end="url(#arr-f)" />
+
+      <!-- Col 1: Dataset & Split -->
+      <rect x="20" y="58" width="204" height="88" rx="6" fill="var(--diag-box)" />
+      <rect x="20" y="58" width="204" height="88" rx="6" fill="var(--diag-slate-fill)" stroke="var(--diag-slate)" stroke-width="1.5" />
+      <text x="34" y="82" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">ULB Dataset + EDA</text>
+      <text x="34" y="100" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">284,807 txns · 492 fraud (0.173%)</text>
+      <text x="34" y="117" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">V1–V28 (PCA) + scaled</text>
+      <text x="34" y="133" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Amount &amp; Time</text>
+
+      <rect x="20" y="186" width="204" height="88" rx="6" fill="var(--diag-box)" />
+      <rect x="20" y="186" width="204" height="88" rx="6" fill="var(--diag-accent-fill)" stroke="var(--diag-accent)" stroke-width="1.5" />
+      <text x="34" y="210" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">Stratified 80/20 Split</text>
+      <text x="34" y="228" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">SEED = 42 · stratify = y</text>
+      <text x="34" y="245" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Untouched 20% test set</text>
+      <text x="34" y="261" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">(56,962 txns, 98 fraud)</text>
+
+      <!-- Col 2: Inside Pipeline -->
+      <rect x="298" y="64" width="264" height="72" rx="6" fill="var(--diag-box)" />
+      <rect x="298" y="64" width="264" height="72" rx="6" fill="var(--diag-rose-fill)" stroke="var(--diag-rose)" stroke-width="1.5" />
+      <text x="314" y="88" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">SMOTE(random_state=42)</text>
+      <text x="314" y="106" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Generates synthetic minority samples</text>
+      <text x="314" y="122" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">strictly inside training fits (no leak)</text>
+
+      <rect x="298" y="176" width="264" height="98" rx="6" fill="var(--diag-box)" />
+      <rect x="298" y="176" width="264" height="98" rx="6" fill="var(--diag-green-fill)" stroke="var(--diag-green)" stroke-width="1.5" />
+      <text x="314" y="200" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">3 Model Families Compared</text>
+      <text x="314" y="219" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">1. Logistic Regression (balanced)</text>
+      <text x="314" y="236" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">2. Random Forest (100 trees)</text>
+      <text x="314" y="253" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">3. XGBoost (scale_pos_weight=577)</text>
+
+      <!-- Col 3: Evaluation & Business Impact -->
+      <rect x="618" y="64" width="222" height="92" rx="6" fill="var(--diag-box)" />
+      <rect x="618" y="64" width="222" height="92" rx="6" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" stroke-width="1.5" />
+      <text x="632" y="88" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">Minority-Class Metrics</text>
+      <text x="632" y="106" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Primary: PR-AUC (~0.868 XGB)</text>
+      <text x="632" y="123" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Secondary: ROC-AUC, Recall</text>
+      <text x="632" y="139" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">6 generated matplotlib figures</text>
+
+      <rect x="618" y="192" width="222" height="82" rx="6" fill="var(--diag-box)" />
+      <rect x="618" y="192" width="222" height="82" rx="6" fill="var(--diag-accent-fill)" stroke="var(--diag-accent)" stroke-width="1.5" />
+      <text x="632" y="216" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">Cost-Aware Simulation</text>
+      <text x="632" y="234" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">TP recovery vs FN loss ($122.21)</text>
+      <text x="632" y="251" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Analyst workload: 100 / 56,962</text>
+
+      <!-- Legend -->
+      <g transform="translate(20, 322)">
+        <rect x="0" y="0" width="820" height="44" rx="6" fill="var(--diag-box)" stroke="var(--diag-grid)" stroke-width="1" />
+        <rect x="16" y="15" width="12" height="12" rx="2" fill="var(--diag-rose-fill)" stroke="var(--diag-rose)" stroke-width="1.5" />
+        <text x="36" y="25" font-family="var(--font-mono)" font-size="10" fill="var(--diag-sub)">SMOTE leak isolation</text>
+        <rect x="218" y="15" width="12" height="12" rx="2" fill="var(--diag-green-fill)" stroke="var(--diag-green)" stroke-width="1.5" />
+        <text x="238" y="25" font-family="var(--font-mono)" font-size="10" fill="var(--diag-sub)">Model comparison</text>
+        <rect x="404" y="15" width="12" height="12" rx="2" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" stroke-width="1.5" />
+        <text x="424" y="25" font-family="var(--font-mono)" font-size="10" fill="var(--diag-sub)">PR-AUC evaluation</text>
+        <rect x="596" y="15" width="12" height="12" rx="2" fill="var(--diag-accent-fill)" stroke="var(--diag-accent)" stroke-width="1.5" />
+        <text x="616" y="25" font-family="var(--font-mono)" font-size="10" fill="var(--diag-sub)">Hold-out test &amp; impact</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="diagram-caption">
+    Evaluation pipeline in <code>Razor573/Credit-Card-Fraud-Detection</code>. Keeping SMOTE inside <code>imblearn.Pipeline</code> ensures the 20% stratified hold-out set contains zero synthetic rows.
+  </figcaption>
+</figure>

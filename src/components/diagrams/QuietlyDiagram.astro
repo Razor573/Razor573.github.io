@@ -1,0 +1,105 @@
+---
+// Theme-aware SVG architecture diagram for Quietly (Own Android app)
+---
+<figure class="diagram-figure">
+  <div class="diagram-header">
+    <span>ARCHITECTURE · QUIETLY — LOCAL-ONLY ANDROID INTELLIGENCE</span>
+    <span>KOTLIN / COMPOSE / ROOM v6</span>
+  </div>
+  <div class="diagram-canvas">
+    <svg viewBox="0 0 860 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="quietly-diag-title quietly-diag-desc">
+      <title id="quietly-diag-title">Quietly local-only Android architecture</title>
+      <desc id="quietly-diag-desc">Shows Android UsageStatsManager feeding UsageEventAggregator with local-timezone bucketing into Room SQLite v6 and Keystore AES-256-GCM preferences, then into ImportanceEngine, ScreenTimeAdaptiveModel, and HabitIntelligenceEngine before rendering in Jetpack Compose UI.</desc>
+      <defs>
+        <pattern id="grid-q" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M 32 0 L 0 0 0 32" fill="none" stroke="var(--diag-grid)" stroke-width="0.6" />
+        </pattern>
+        <marker id="arr-q" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-arrow)" />
+        </marker>
+        <marker id="arr-q-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-green)" />
+        </marker>
+      </defs>
+
+      <rect width="860" height="430" fill="url(#grid-q)" />
+
+      <!-- Single Device Sandbox Boundary -->
+      <rect x="20" y="20" width="820" height="320" rx="10" fill="none" stroke="var(--diag-green)" stroke-width="1.4" stroke-dasharray="7,4" />
+      <text x="34" y="40" font-family="var(--font-mono)" font-size="10.5" font-weight="500" fill="var(--diag-green)">ON-DEVICE SANDBOX (NO INTERNET PERMISSION BY DEFAULT · allowBackup=false)</text>
+
+      <!-- Arrows -->
+      <path d="M 232 108 L 284 108" fill="none" stroke="var(--diag-arrow)" stroke-width="1.5" marker-end="url(#arr-q)" />
+      <path d="M 232 230 L 284 230" fill="none" stroke="var(--diag-arrow)" stroke-width="1.5" marker-end="url(#arr-q)" />
+      <path d="M 392 152 L 392 184" fill="none" stroke="var(--diag-green)" stroke-width="1.5" marker-end="url(#arr-q-green)" />
+      <path d="M 502 108 L 560 94" fill="none" stroke="var(--diag-green)" stroke-width="1.5" marker-end="url(#arr-q-green)" />
+      <path d="M 502 224 L 560 184" fill="none" stroke="var(--diag-green)" stroke-width="1.5" marker-end="url(#arr-q-green)" />
+      <path d="M 502 238 L 560 272" fill="none" stroke="var(--diag-green)" stroke-width="1.5" marker-end="url(#arr-q-green)" />
+
+      <!-- Col 1: Data Acquisition -->
+      <rect x="42" y="64" width="190" height="88" rx="6" fill="var(--diag-box)" />
+      <rect x="42" y="64" width="190" height="88" rx="6" fill="var(--diag-slate-fill)" stroke="var(--diag-slate)" stroke-width="1.5" />
+      <text x="56" y="88" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">UsageStatsSource</text>
+      <text x="56" y="106" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Android UsageEvents API</text>
+      <text x="56" y="123" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Screen-off &amp; keyguard</text>
+      <text x="56" y="139" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">DailySyncWorker</text>
+
+      <rect x="42" y="186" width="190" height="90" rx="6" fill="var(--diag-box)" />
+      <rect x="42" y="186" width="190" height="90" rx="6" fill="var(--diag-rose-fill)" stroke="var(--diag-rose)" stroke-width="1.5" />
+      <text x="56" y="210" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">SecurePreferences</text>
+      <text x="56" y="228" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Android Keystore MasterKey</text>
+      <text x="56" y="245" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">AES256_SIV / AES256_GCM</text>
+      <text x="56" y="261" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Retention &amp; opt-in toggle</text>
+
+      <!-- Col 2: Aggregation & Storage -->
+      <rect x="286" y="64" width="214" height="88" rx="6" fill="var(--diag-box)" />
+      <rect x="286" y="64" width="214" height="88" rx="6" fill="var(--diag-accent-fill)" stroke="var(--diag-accent)" stroke-width="1.5" />
+      <text x="300" y="88" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">UsageEventAggregator</text>
+      <text x="300" y="106" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Multi-activity session tracking</text>
+      <text x="300" y="123" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Device local-TZ epoch days</text>
+      <text x="300" y="139" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Closes dangling sessions</text>
+
+      <rect x="286" y="186" width="214" height="90" rx="6" fill="var(--diag-box)" />
+      <rect x="286" y="186" width="214" height="90" rx="6" fill="var(--diag-green-fill)" stroke="var(--diag-green)" stroke-width="1.5" />
+      <text x="300" y="210" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">Room SQLite (v6)</text>
+      <text x="300" y="228" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">app_usage (covering indices)</text>
+      <text x="300" y="245" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">goals · app_overrides</text>
+      <text x="300" y="261" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">calibration_samples</text>
+
+      <!-- Col 3: Domain Intelligence + UI -->
+      <rect x="562" y="60" width="256" height="68" rx="6" fill="var(--diag-box)" />
+      <rect x="562" y="60" width="256" height="68" rx="6" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" stroke-width="1.5" />
+      <text x="576" y="84" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">ImportanceEngine (0–100)</text>
+      <text x="576" y="102" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">90-day weighted score · protected ≥70</text>
+      <text x="576" y="117" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Split Remove vs Limit + explanations</text>
+
+      <rect x="562" y="148" width="256" height="72" rx="6" fill="var(--diag-box)" />
+      <rect x="562" y="148" width="256" height="72" rx="6" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" stroke-width="1.5" />
+      <text x="576" y="172" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">Adaptive ML &amp; Habit Engine</text>
+      <text x="576" y="190" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">ScreenTimeAdaptiveModel calibration</text>
+      <text x="576" y="206" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Diurnal forecast &amp; fragmentation score</text>
+
+      <rect x="562" y="240" width="256" height="72" rx="6" fill="var(--diag-box)" />
+      <rect x="562" y="240" width="256" height="72" rx="6" fill="var(--diag-accent-fill)" stroke="var(--diag-accent)" stroke-width="1.5" />
+      <text x="576" y="264" font-family="var(--font-mono)" font-size="11.5" font-weight="500" fill="var(--diag-text)">Jetpack Compose UI (Hilt)</text>
+      <text x="576" y="282" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Dashboard · Insights · Goals · PIN lock</text>
+      <text x="576" y="298" font-family="var(--font-sans)" font-size="10.2" fill="var(--diag-sub)">Per-app overrides · GitHub Actions CI</text>
+
+      <!-- Legend -->
+      <g transform="translate(20, 364)">
+        <rect x="0" y="0" width="820" height="44" rx="6" fill="var(--diag-box)" stroke="var(--diag-grid)" stroke-width="1" />
+        <rect x="16" y="15" width="12" height="12" rx="2" fill="var(--diag-accent-fill)" stroke="var(--diag-accent)" stroke-width="1.5" />
+        <text x="36" y="25" font-family="var(--font-mono)" font-size="10" fill="var(--diag-sub)">Aggregation &amp; Compose UI</text>
+        <rect x="242" y="15" width="12" height="12" rx="2" fill="var(--diag-green-fill)" stroke="var(--diag-green)" stroke-width="1.5" />
+        <text x="262" y="25" font-family="var(--font-mono)" font-size="10" fill="var(--diag-sub)">Local Room v6 store</text>
+        <rect x="434" y="15" width="12" height="12" rx="2" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" stroke-width="1.5" />
+        <text x="454" y="25" font-family="var(--font-mono)" font-size="10" fill="var(--diag-sub)">Pure Kotlin scoring &amp; ML</text>
+        <rect x="650" y="15" width="12" height="12" rx="2" fill="var(--diag-rose-fill)" stroke="var(--diag-rose)" stroke-width="1.5" />
+        <text x="670" y="25" font-family="var(--font-mono)" font-size="10" fill="var(--diag-sub)">Encrypted prefs</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="diagram-caption">
+    Pure on-device architecture of <code>Razor573/Quietly</code>: raw Android usage events are normalised in device local time, stored in Room SQLite v6, and scored by Android-free domain engines.
+  </figcaption>
+</figure>
